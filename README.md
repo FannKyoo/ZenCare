@@ -46,7 +46,7 @@ ZenCare/
 ```
 
 ### 🚀 Cara Menjalankan di Lokal
-1. `git clone [https://github.com/FannKyoo/ZenCare.git](https://github.com/FannKyoo/ZenCare.git)`
+1. `git clone https://github.com/FannKyoo/ZenCare.git`
 2. `cd ZenCare`
 3. `python3 -m venv venv`
 4. `source venv/bin/activate`
