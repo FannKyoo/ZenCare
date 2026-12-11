@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ruang Relaksasi - Zencare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .relax-wrapper {
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.95) 100%), url("{% static 'assets/img/bg-masthead.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        min-height: 100vh;
+        padding-top: 120px;
+        padding-bottom: 80px;
+    }
+    .zen-card {
+        background-color: rgba(25, 25, 25, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 2rem;
+        height: 100%;
+    }
+    /* Animasi Lingkaran Pernapasan */
+    .breathing-container {
+        height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+    .breathing-circle {
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(100, 161, 157, 0.8) 0%, rgba(100, 161, 157, 0.2) 100%);
+        box-shadow: 0 0 30px rgba(100, 161, 157, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 600;
+        text-align: center;
+        transition: transform 4s ease-in-out;
+    }
+    .breathing-circle.inhale {
+        transform: scale(1.7);
+        transition-duration: 4s;
+    }
+    .breathing-circle.hold {
+        transform: scale(1.7);
+        transition-duration: 7s;
+    }
+    .breathing-circle.exhale {
+        transform: scale(1.0);
+        transition-duration: 8s;
+    }
+    /* Efek Worry Shredder */
+    .shred-anim {
+        animation: fadeBurn 1.5s forwards;
+    }
+    @keyframes fadeBurn {
+        0% { opacity: 1; transform: scale(1); filter: blur(0px); }
+        50% { opacity: 0.5; transform: scale(0.95) rotate(-1deg); color: #ff6b6b; filter: blur(2px); }
+        100% { opacity: 0; transform: scale(0.85); filter: blur(8px); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="relax-wrapper text-white">
+    <div class="container px-4 px-lg-5">
+        <div class="text-center mb-5">
+            <h1 class="text-uppercase">Ruang Relaksasi</h1>
+            <p class="text-white-50">Ambil jeda sejenak. Atur napasmu, dengarkan suara menenangkan, dan lepaskan beban pikiranmu.</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- 1. Breathing Exercise -->
+            <div class="col-lg-4">
+                <div class="zen-card text-center d-flex flex-column justify-content-between">
+                    <div>
+                        <h4 class="mb-2">Pernapasan 4-7-8</h4>
+                        <p class="small text-white-50">Ikuti ritme lingkaran untuk menenangkan detak jantung dan sistem saraf.</p>
+                    </div>
+                    <div class="breathing-container my-3">
+                        <div class="breathing-circle" id="breathCircle">Siap</div>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary btn-sm px-4" id="breathBtn" onclick="toggleBreathing()">Mulai Sesi</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Ambient Rain Sound (Web Audio API) -->
+            <div class="col-lg-4">
+                <div class="zen-card text-center d-flex flex-column justify-content-between">
+                    <div>
+                        <h4 class="mb-2">Suara Hujan Ambien</h4>
+                        <p class="small text-white-50">Suara rintik hujan sintetis ringan untuk membantu fokus atau meredakan cemas.</p>
+                    </div>
+                    <div class="my-4">
+                        <i class="fas fa-cloud-rain fa-4x text-primary mb-3" id="rainIcon"></i>
+                        <div class="mt-3">
+                            <label for="volumeSlider" class="form-label small text-white-50">Volume Suara</label>
+                            <input type="range" class="form-range" id="volumeSlider" min="0" max="0.5" step="0.01" value="0.15" oninput="adjustVolume(this.value)">
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-outline-light btn-sm px-4" id="soundBtn" onclick="toggleRainSound()">Putar Suara Hujan</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Worry Shredder -->
+            <div class="col-lg-4">
+                <div class="zen-card d-flex flex-column justify-content-between">
+                    <div class="text-center">
+                        <h4 class="mb-2">Worry Shredder</h4>
+                        <p class="small text-white-50">Tulis hal yang bikin stres di sini. Teks tidak disimpan di server dan akan musnah selamanya.</p>
+                    </div>
+                    <div class="my-2">
+                        <textarea id="worryInput" class="form-control bg-dark text-white border-secondary" rows="5" placeholder="Tumpahkan semua isi kepalamu di sini..."></textarea>
+                        <div id="shredStatus" class="small text-center text-primary mt-2" style="min-height: 20px;"></div>
+                    </div>
+                    <div class="text-center">
+                        <button class="btn btn-danger btn-sm px-4" onclick="shredWorry()">Hancurkan Pikiran Ini</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // --- 1. LOGIKA BREATHING 4-7-8 ---
+    let isBreathing = false;
+    let breathTimeouts = [];
+
+    function toggleBreathing() {
+        const btn = document.getElementById('breathBtn');
+        const circle = document.getElementById('breathCircle');
+
+        if (!isBreathing) {
+            isBreathing = true;
+            btn.textContent = 'Hentikan';
+            btn.classList.replace('btn-primary', 'btn-secondary');
+            runBreathCycle();
+        } else {
+            isBreathing = false;
+            breathTimeouts.forEach(clearTimeout);
+            breathTimeouts = [];
+            circle.className = 'breathing-circle';
+            circle.textContent = 'Siap';
+            btn.textContent = 'Mulai Sesi';
+            btn.classList.replace('btn-secondary', 'btn-primary');
+        }
+    }
+
+    function runBreathCycle() {
+        if (!isBreathing) return;
+        const circle = document.getElementById('breathCircle');
+
+        // Tarik napas (4 detik)
+        circle.textContent = 'Tarik Napas...';
+        circle.className = 'breathing-circle inhale';
+
+        const t1 = setTimeout(() => {
+            if (!isBreathing) return;
+            // Tahan (7 detik)
+            circle.textContent = 'Tahan...';
+            circle.className = 'breathing-circle hold';
+
+            const t2 = setTimeout(() => {
+                if (!isBreathing) return;
+                // Hembuskan (8 detik)
+                circle.textContent = 'Hembuskan...';
+                circle.className = 'breathing-circle exhale';
+
+                const t3 = setTimeout(() => {
+                    if (isBreathing) runBreathCycle();
+                }, 8000);
+                breathTimeouts.push(t3);
+            }, 7000);
+            breathTimeouts.push(t2);
+        }, 4000);
+        breathTimeouts.push(t1);
+    }
+
+    // --- 2. LOGIKA SUARA HUJAN (BROWN NOISE SYNTHESIZER) ---
+    let audioCtx = null;
+    let gainNode = null;
+    let isPlayingSound = false;
+
+    function toggleRainSound() {
+        const btn = document.getElementById('soundBtn');
+        if (!isPlayingSound) {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const bufferSize = 2 * audioCtx.sampleRate;
+                const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const output = noiseBuffer.getChannelData(0);
+                let lastOut = 0.0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    output[i] = (lastOut + (0.02 * white)) / 1.02;
+                    lastOut = output[i];
+                    output[i] *= 3.5;
+                }
+                const whiteNoise = audioCtx.createBufferSource();
+                whiteNoise.buffer = noiseBuffer;
+                whiteNoise.loop = true;
+
+                gainNode = audioCtx.createGain();
+                gainNode.gain.value = document.getElementById('volumeSlider').value;
+
+                whiteNoise.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                whiteNoise.start(0);
+            } else if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            isPlayingSound = true;
+            btn.textContent = 'Hentikan Suara';
+            btn.classList.replace('btn-outline-light', 'btn-primary');
+        } else {
+            if (audioCtx) audioCtx.suspend();
+            isPlayingSound = false;
+            btn.textContent = 'Putar Suara Hujan';
+            btn.classList.replace('btn-primary', 'btn-outline-light');
+        }
+    }
+
+    function adjustVolume(val) {
+        if (gainNode) {
+            gainNode.gain.value = val;
+        }
+    }
+
+    // --- 3. LOGIKA WORRY SHREDDER ---
+    function shredWorry() {
+        const input = document.getElementById('worryInput');
+        const status = document.getElementById('shredStatus');
+        if (!input.value.trim()) {
+            status.textContent = 'Tuliskan sesuatu dulu sebelum dihancurkan.';
+            return;
+        }
+        input.classList.add('shred-anim');
+        status.textContent = 'Melepaskan beban pikiranmu...';
+
+        setTimeout(() => {
+            input.value = '';
+            input.classList.remove('shred-anim');
+            status.textContent = 'Selesai. Beban itu sudah hilang dan tidak tersimpan di mana pun.';
+            setTimeout(() => { status.textContent = ''; }, 4000);
+        }, 1500);
+    }
+</script>
+{% endblock %}

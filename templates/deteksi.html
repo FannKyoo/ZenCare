@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Deteksi Tingkat Stres - Zencare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .deteksi-wrapper {
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.96) 100%), url("{% static 'assets/img/bg-masthead.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        min-height: 100vh;
+        padding-top: 120px;
+        padding-bottom: 80px;
+    }
+    .form-card {
+        background-color: rgba(25, 25, 25, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+        padding: 2.5rem;
+    }
+    .question-box {
+        background-color: rgba(255, 255, 255, 0.03);
+        border-radius: 8px;
+        padding: 1.2rem;
+        margin-bottom: 1.2rem;
+        border-left: 3px solid #64a19d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="deteksi-wrapper text-white">
+    <div class="container px-4 px-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="text-center mb-5">
+                    <h1 class="text-uppercase">Deteksi Tingkat Stres</h1>
+                    <p class="text-white-50">Jawab 5 pertanyaan berikut berdasarkan apa yang kamu rasakan dalam satu minggu terakhir.</p>
+                </div>
+
+                {% if hasil %}
+                <!-- Kotak Hasil Evaluasi -->
+                <div class="form-card text-center mb-4 border-{{ hasil.warna }}">
+                    <h5 class="text-white-50 mb-2">Hasil Evaluasi untuk <span class="text-white fw-bold">{{ hasil.nama }}</span></h5>
+                    <h2 class="text-{{ hasil.warna }} text-uppercase my-3">{{ hasil.kategori }}</h2>
+                    <p class="small text-white-50 mb-3">Skor Total: {{ hasil.skor }} / 20</p>
+                    <p class="mb-4">{{ hasil.saran }}</p>
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <a href="{% url 'relax' %}" class="btn btn-primary">Masuk Ruang Relaksasi</a>
+                        <a href="{% url 'deteksi' %}" class="btn btn-outline-light">Ulangi Tes</a>
+                    </div>
+                </div>
+                {% else %}
+                <!-- Form Kuesioner -->
+                <div class="form-card">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label text-white-50">Nama / Inisial (Opsional)</label>
+                            <input type="text" name="nama" class="form-control bg-dark text-white border-secondary" placeholder="Kosongkan jika ingin Anonim">
+                        </div>
+
+                        <!-- Pertanyaan 1 -->
+                        <div class="question-box">
+                            <p class="fw-bold mb-2">1. Seberapa sering kamu merasa kewalahan atau kesal karena sesuatu yang terjadi secara tidak terduga?</p>
+                            <select name="q1" class="form-select bg-dark text-white border-secondary" required>
+                                <option value="0">Tidak Pernah</option>
+                                <option value="1">Hampir Tidak Pernah</option>
+                                <option value="2">Kadang-kadang</option>
+                                <option value="3">Cukup Sering</option>
+                                <option value="4">Sangat Sering</option>
+                            </select>
+                        </div>
+
+                        <!-- Pertanyaan 2 -->
+                        <div class="question-box">
+                            <p class="fw-bold mb-2">2. Seberapa sering kamu merasa kesulitan mengendalikan hal-hal penting dalam hidup atau aktivitas harianmu?</p>
+                            <select name="q2" class="form-select bg-dark text-white border-secondary" required>
+                                <option value="0">Tidak Pernah</option>
+                                <option value="1">Hampir Tidak Pernah</option>
+                                <option value="2">Kadang-kadang</option>
+                                <option value="3">Cukup Sering</option>
+                                <option value="4">Sangat Sering</option>
+                            </select>
+                        </div>
+
+                        <!-- Pertanyaan 3 -->
+                        <div class="question-box">
+                            <p class="fw-bold mb-2">3. Seberapa sering kamu merasa gugup, gelisah, atau tertekan tanpa alasan yang jelas?</p>
+                            <select name="q3" class="form-select bg-dark text-white border-secondary" required>
+                                <option value="0">Tidak Pernah</option>
+                                <option value="1">Hampir Tidak Pernah</option>
+                                <option value="2">Kadang-kadang</option>
+                                <option value="3">Cukup Sering</option>
+                                <option value="4">Sangat Sering</option>
+                            </select>
+                        </div>
+
+                        <!-- Pertanyaan 4 -->
+                        <div class="question-box">
+                            <p class="fw-bold mb-2">4. Seberapa sering kamu merasa sulit tidur atau pikiran terus berputar saat hendak beristirahat?</p>
+                            <select name="q4" class="form-select bg-dark text-white border-secondary" required>
+                                <option value="0">Tidak Pernah</option>
+                                <option value="1">Hampir Tidak Pernah</option>
+                                <option value="2">Kadang-kadang</option>
+                                <option value="3">Cukup Sering</option>
+                                <option value="4">Sangat Sering</option>
+                            </select>
+                        </div>
+
+                        <!-- Pertanyaan 5 -->
+                        <div class="question-box">
+                            <p class="fw-bold mb-2">5. Seberapa sering kamu merasa tumpukan tugas atau masalah sudah terlalu berat untuk diatasi?</p>
+                            <select name="q5" class="form-select bg-dark text-white border-secondary" required>
+                                <option value="0">Tidak Pernah</option>
+                                <option value="1">Hampir Tidak Pernah</option>
+                                <option value="2">Kadang-kadang</option>
+                                <option value="3">Cukup Sering</option>
+                                <option value="4">Sangat Sering</option>
+                            </select>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary px-5">Lihat Hasil Evaluasi</button>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

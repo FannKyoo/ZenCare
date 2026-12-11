@@ -1,0 +1,18 @@
+# Virtual Environment
+venv/
+env/
+.venv/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# File Lokal & IDE
+.vscode/
+.idea/
+*.log
+.DS_Store
+
+# Opsional: Hilangkan tanda pagar di bawah jika TIDAK ingin database lokal ikut ter-upload
+# db.sqlite3

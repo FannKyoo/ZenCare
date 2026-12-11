@@ -1,0 +1,214 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="Zencare - Ruang Aman Pemantauan Stres & Relaksasi" />
+        <title>{% block title %}Zencare{% endblock %}</title>
+        <link rel="icon" type="image/x-icon" href="{% static 'assets/favicon.ico' %}" />
+        <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+        <link href="https://fonts.googleapis.com/css?family=Varela+Round" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet" />
+        <link href="{% static 'css/styles.css' %}" rel="stylesheet" />
+        <style>
+            /* Bikin navbar pas di-scroll jadi gelap transparan + blur kaca */
+            #mainNav.navbar-shrink {
+                background-color: rgba(15, 15, 15, 0.75) !important;
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            }
+            /* Teks brand dan link menu tetap putih */
+            #mainNav.navbar-shrink .navbar-brand,
+            #mainNav.navbar-shrink .nav-link {
+                color: rgba(255, 255, 255, 0.85) !important;
+            }
+            #mainNav.navbar-shrink .nav-link:hover {
+                color: #64a19d !important;
+            }
+            /* Floating Dark Ambient Music Controller */
+            .floating-player {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                z-index: 1050;
+                background-color: rgba(18, 18, 18, 0.85);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(100, 161, 157, 0.4);
+                border-radius: 50px;
+                padding: 8px 16px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+                color: #fff;
+                transition: all 0.3s ease;
+            }
+            .floating-player:hover {
+                border-color: #64a19d;
+            }
+            .player-btn {
+                background: #64a19d;
+                border: none;
+                color: #fff;
+                width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: transform 0.2s;
+            }
+            .player-btn:hover {
+                transform: scale(1.08);
+                background: #528884;
+            }
+            .player-select {
+                background: transparent;
+                color: rgba(255, 255, 255, 0.85);
+                border: none;
+                font-size: 0.8rem;
+                max-width: 140px;
+                outline: none;
+                cursor: pointer;
+            }
+            .player-select option {
+                background: #1a1a1a;
+                color: #fff;
+            }
+        </style>
+        {% block extra_css %}{% endblock %}
+    </head>
+    <body id="page-top">
+        <!-- Navigation-->
+        <nav class="navbar navbar-expand-lg navbar-light fixed-top" id="mainNav">
+            <div class="container px-4 px-lg-5">
+                <a class="navbar-brand" href="{% url 'home' %}">Zencare</a>
+                <button class="navbar-toggler navbar-toggler-right" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
+                    Menu
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarResponsive">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}#about">Tentang</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'deteksi' %}">Cek Stres</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'relax' %}">Ruang Relaksasi</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'hope_wall' %}">Hope Wall</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}#contact">Bantuan</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        {% block content %}{% endblock %}
+
+        <!-- Footer-->
+        <footer class="footer bg-black small text-center text-white-50">
+            <div class="container px-4 px-lg-5">Copyright &copy; Zencare 2026</div>
+        </footer>
+
+        <!-- Floating Dark Ambient Music Controller -->
+        <div class="floating-player">
+            <button class="player-btn" id="globalPlayBtn" onclick="toggleGlobalMusic()" title="Putar / Jeda Ambient">
+                <i class="fas fa-play" id="globalPlayIcon" style="font-size: 0.75rem;"></i>
+            </button>
+            <select id="globalTrackSelect" class="player-select" onchange="changeGlobalTrack()">
+                <option value="{% static 'assets/audio/track1.mp3' %}">Antent - Hope to See You Again</option>
+                <option value="{% static 'assets/audio/track2.mp3' %}">Oneheart - Snowfall</option>
+                <option value="{% static 'assets/audio/track3.mp3' %}">Unholy - One Wish</option>
+            </select>
+            <button class="btn btn-link text-white-50 p-0 text-decoration-none" onclick="nextGlobalTrack()" title="Lagu Berikutnya">
+                <i class="fas fa-step-forward" style="font-size: 0.8rem;"></i>
+            </button>
+            <audio id="globalAmbientAudio" loop>
+                <source src="{% static 'assets/audio/track1.mp3' %}" type="audio/mpeg">
+            </audio>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="{% static 'js/scripts.js' %}"></script>
+        <script>
+            const globalAudio = document.getElementById('globalAmbientAudio');
+            const globalPlayIcon = document.getElementById('globalPlayIcon');
+            const globalTrackSelect = document.getElementById('globalTrackSelect');
+            globalAudio.volume = 0.4;
+
+            // 1. Pulihkan status lagu & posisi detik terakhir saat halaman dimuat
+            window.addEventListener('DOMContentLoaded', () => {
+                const savedIndex = sessionStorage.getItem('zen_track_index');
+                const savedTime = sessionStorage.getItem('zen_track_time');
+                const wasPlaying = sessionStorage.getItem('zen_is_playing') === 'true';
+
+                if (savedIndex !== null) {
+                    globalTrackSelect.selectedIndex = parseInt(savedIndex, 10);
+                    globalAudio.src = globalTrackSelect.value;
+                }
+                if (savedTime !== null) {
+                    globalAudio.currentTime = parseFloat(savedTime);
+                }
+
+                if (wasPlaying) {
+                    const playPromise = globalAudio.play();
+                    if (playPromise !== undefined) {
+                        playPromise.then(() => {
+                            globalPlayIcon.classList.replace('fa-play', 'fa-pause');
+                        }).catch(() => {
+                            document.addEventListener('click', function resumeOnInteraction() {
+                                globalAudio.play();
+                                globalPlayIcon.classList.replace('fa-play', 'fa-pause');
+                                document.removeEventListener('click', resumeOnInteraction);
+                            }, { once: true });
+                        });
+                    }
+                }
+            });
+
+            // 2. Simpan posisi detik lagu setiap kali waktu berjalan & sebelum pindah halaman
+            globalAudio.addEventListener('timeupdate', () => {
+                sessionStorage.setItem('zen_track_time', globalAudio.currentTime);
+            });
+
+            window.addEventListener('beforeunload', () => {
+                sessionStorage.setItem('zen_track_index', globalTrackSelect.selectedIndex);
+                sessionStorage.setItem('zen_track_time', globalAudio.currentTime);
+                sessionStorage.setItem('zen_is_playing', !globalAudio.paused);
+            });
+
+            function toggleGlobalMusic() {
+                if (globalAudio.paused) {
+                    globalAudio.play();
+                    globalPlayIcon.classList.replace('fa-play', 'fa-pause');
+                    sessionStorage.setItem('zen_is_playing', 'true');
+                } else {
+                    globalAudio.pause();
+                    globalPlayIcon.classList.replace('fa-pause', 'fa-play');
+                    sessionStorage.setItem('zen_is_playing', 'false');
+                }
+            }
+
+            function changeGlobalTrack() {
+                const wasPlaying = !globalAudio.paused;
+                globalAudio.src = globalTrackSelect.value;
+                globalAudio.currentTime = 0;
+                sessionStorage.setItem('zen_track_index', globalTrackSelect.selectedIndex);
+                sessionStorage.setItem('zen_track_time', '0');
+                if (wasPlaying) {
+                    globalAudio.play();
+                }
+            }
+
+            function nextGlobalTrack() {
+                const nextIndex = (globalTrackSelect.selectedIndex + 1) % globalTrackSelect.options.length;
+                globalTrackSelect.selectedIndex = nextIndex;
+                changeGlobalTrack();
+                if (globalAudio.paused) {
+                    toggleGlobalMusic();
+                }
+            }
+        </script>
+        {% block extra_js %}{% endblock %}
+    </body>
+</html>

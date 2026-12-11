@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Hope Wall - Zencare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hope-wrapper {
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.96) 100%), url("{% static 'assets/img/bg-masthead.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        min-height: 100vh;
+        padding-top: 120px;
+        padding-bottom: 80px;
+    }
+    .spotlight-card {
+        background: radial-gradient(circle at top, rgba(100, 161, 157, 0.2) 0%, rgba(22, 22, 22, 0.95) 75%);
+        border: 1px solid rgba(100, 161, 157, 0.5);
+        border-radius: 16px;
+        padding: 2.5rem 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .hope-stream-card {
+        background-color: rgba(24, 24, 24, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-left: 4px solid #64a19d;
+        border-radius: 10px;
+        padding: 1.5rem 1.75rem;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .hope-stream-card:hover {
+        transform: translateX(4px);
+        border-color: rgba(100, 161, 157, 0.4);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hope-wrapper text-white">
+    <div class="container px-4 px-lg-5">
+        <div class="text-center mb-5">
+            <h1 class="text-uppercase">Hope Wall</h1>
+            <p class="text-white-50">Kamu tidak sendirian. Ambil satu pengingat hangat hari ini, atau baca pesan dari mereka yang pernah berada di posisimu.</p>
+        </div>
+
+        <!-- 1. Kartu Utama (Spotlight Acak + Tombol "Want to feel good?") -->
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-8">
+                <div class="spotlight-card text-center">
+                    <i class="fas fa-sparkles text-primary fa-2x mb-3"></i>
+                    <blockquote class="blockquote mb-4">
+                        <p class="fs-5 fst-italic text-white">"{{ pesan_terpilih.pesan }}"</p>
+                        <footer class="blockquote-footer text-white-50 mt-2">
+                            Dari <cite title="Pengirim">{{ pesan_terpilih.pengirim }}</cite>
+                        </footer>
+                    </blockquote>
+                    <a href="{% url 'hope_wall' %}" class="btn btn-primary px-4 py-2 rounded-pill shadow-sm">
+                        <i class="fas fa-heart me-2"></i>Want to feel good?
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Daftar Semua Pesan (Susun Vertikal dari Atas ke Bawah) -->
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h5 class="text-uppercase text-white-50 text-center mb-4">Catatan Penguat di Dinding</h5>
+                <div class="d-flex flex-column gap-3">
+                    {% for item in semua_pesan %}
+                    <div class="hope-stream-card">
+                        <p class="text-white-75 mb-2" style="line-height: 1.6;">"{{ item.pesan }}"</p>
+                        <div class="small text-primary fw-bold">— {{ item.pengirim }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- 3. Tombol Tulis Pesan di Paling Bawah -->
+                <div class="text-center mt-5 pt-3 border-top border-secondary">
+                    <p class="small text-white-50 mb-3">Sudah merasa sedikit lebih tenang dan ingin menguatkan orang lain?</p>
+                    <a href="{% url 'kirim_hope' %}" class="btn btn-outline-light px-4 py-2 rounded-pill">
+                        <i class="fas fa-pen-nib me-2"></i>Tulis Pesan Kekuatan
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

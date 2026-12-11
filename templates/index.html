@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Zencare - Ruang Tenang untuk Pikiranmu{% endblock %}
+
+{% block content %}
+<!-- Masthead-->
+<header class="masthead">
+    <div class="container px-4 px-lg-5 d-flex h-100 align-items-center justify-content-center">
+        <div class="d-flex justify-content-center">
+            <div class="text-center">
+                <h1 class="mx-auto my-0 text-uppercase">Zencare</h1>
+                <h2 class="text-white-50 mx-auto mt-2 mb-5">Temukan ketenangan di tengah hiruk-pikuk. Ruang aman untuk memantau tingkat stres dan merawat pikiranmu setiap hari.</h2>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a class="btn btn-primary" href="#about">Eksplorasi Fitur</a>
+                <a class="btn btn-primary" href="{% url 'hope_wall' %}">Want to feel good?</a>
+            </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- About-->
+<section class="about-section text-center" id="about">
+    <div class="container px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-lg-8">
+                <h2 class="text-white mb-4">Ruang Aman Tanpa Penghakiman</h2>
+                <p class="text-white-50">
+                    Zencare dirancang untuk membantu mengenali beban pikiran lebih awal. Mulai dari deteksi tingkat stres, ruang pelepasan emosi secara privat, hingga panduan relaksasi praktis yang bisa diakses kapan saja saat kepala terasa penuh.
+                </p>
+            </div>
+        </div>
+        <img class="img-fluid" src="{% static 'assets/img/aman.jpeg' %}" alt="Tampilan Zencare" />
+    </div>
+</section>
+
+<!-- Features-->
+<section class="projects-section bg-dark text-white" id="features">
+    <div class="container px-4 px-lg-5">
+        <!-- Featured Project Row-->
+        <div class="row gx-0 mb-4 mb-lg-5 align-items-center">
+            <div class="col-xl-8 col-lg-7">
+                <img class="img-fluid mb-3 mb-lg-0" src="{% static 'assets/img/deteksi.jpeg' %}" alt="Deteksi Stres" />
+            </div>
+            <div class="col-xl-4 col-lg-5">
+                <div class="featured-text text-center text-lg-left">
+                    <h4>Deteksi Tingkat Stres</h4>
+                    <p class="text-white-50 mb-0">Evaluasi kondisi mentalmu lewat kuesioner singkat untuk mengetahui tingkat stres saat ini beserta langkah penanganan yang sesuai.</p>
+                    <a class="btn btn-primary mt-3" href="{% url 'deteksi' %}">Mulai Cek Stres</a>
+                </div>
+            </div>
+        </div>
+        <!-- Feature One Row-->
+        <div class="row gx-0 mb-5 mb-lg-0 justify-content-center">
+            <div class="col-lg-6">
+                <img class="img-fluid h-100 w-100" style="object-fit: cover;" src="{% static 'assets/img/pernapasan.png' %}" alt="Breathing & Soundscape" />
+            </div>
+            <div class="col-lg-6">
+                <div class="bg-black text-center h-100 project">
+                    <div class="d-flex h-100">
+                        <div class="project-text w-100 my-auto text-center text-lg-left">
+                            <h4 class="text-white">Ruang Relaksasi & Pernapasan</h4>
+                            <p class="mb-0 text-white-50">Panduan pernapasan interaktif (4-7-8) dan pemutar suara alam menenangkan untuk meredakan cemas dalam hitungan menit.</p>
+                            <a class="btn btn-primary" href="{% url 'relax' %}">Mulai Relaksasi</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Feature Two Row-->
+        <div class="row gx-0 justify-content-center">
+            <div class="col-lg-6">
+                <img class="img-fluid" src="{% static 'assets/img/worry.jpeg' %}" alt="Worry Shredder" />
+            </div>
+            <div class="col-lg-6 order-lg-first">
+                <div class="bg-black text-center h-100 project">
+                    <div class="d-flex h-100">
+                        <div class="project-text w-100 my-auto text-center text-lg-right">
+                            <h4 class="text-white">Worry Shredder</h4>
+                            <p class="mb-0 text-white-50">Tuliskan semua keluh kesah dan hal yang membebani pikiranmu, lalu hancurkan secara permanen tanpa tersimpan di mana pun.</p>
+                            <a class="btn btn-primary mt-3" href="{% url 'relax' %}#worryInput">Coba Worry Shredder</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact / Bantuan-->
+<section class="contact-section bg-black" id="contact">
+    <div class="container px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5">
+            <!-- Kartu 1: Layanan Konseling Profesional (Kemenkes / Himpsi) -->
+            <div class="col-md-4 mb-3 mb-md-0">
+                <div class="card bg-dark text-white py-4 h-100 border-secondary">
+                    <div class="card-body text-center">
+                        <i class="fas fa-user-md text-primary mb-2"></i>
+                        <h4 class="text-uppercase m-0">Konseling Profesional</h4>
+                        <hr class="my-4 mx-auto" />
+                        <div class="small text-white-50">
+                            Butuh bicara dengan psikolog? Akses layanan konseling resmi via 
+                            <a href="https://sejiwa.kemkes.go.id/" target="_blank" rel="noopener noreferrer" class="text-primary">SEJIWA Kemenkes</a> 
+                            atau direktori <a href="https://himpsi.or.id/" target="_blank" rel="noopener noreferrer" class="text-primary">HIMPSI</a>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu 2: Komunitas & Dukungan Sebaya -->
+            <div class="col-md-4 mb-3 mb-md-0">
+                <div class="card bg-dark text-white py-4 h-100 border-secondary">
+                    <div class="card-body text-center">
+                        <i class="fas fa-hands-helping text-primary mb-2"></i>
+                        <h4 class="text-uppercase m-0">Ruang Berbagi</h4>
+                        <hr class="my-4 mx-auto" />
+                        <div class="small text-white-50">
+                            Terhubung dengan komunitas peduli kesehatan mental di Indonesia melalui 
+                            <a href="https://intothelightid.org/" target="_blank" rel="noopener noreferrer" class="text-primary">Into The Light ID</a>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu 3: Layanan Darurat Krisis -->
+            <div class="col-md-4 mb-3 mb-md-0">
+                <div class="card bg-dark text-white py-4 h-100 border-secondary">
+                    <div class="card-body text-center">
+                        <i class="fas fa-phone-alt text-primary mb-2"></i>
+                        <h4 class="text-uppercase m-0">Bantuan Darurat</h4>
+                        <hr class="my-4 mx-auto" />
+                        <div class="small text-white-50">
+                            Dalam kondisi krisis atau darurat? Hubungi segera layanan darurat nasional di 
+                            <a href="tel:119" class="text-primary fw-bold">119 ext. 8</a> atau 
+                            <a href="tel:112" class="text-primary fw-bold">112</a>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
