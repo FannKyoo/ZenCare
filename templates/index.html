@@ -3,6 +3,50 @@
 
 {% block title %}Zencare - Ruang Tenang untuk Pikiranmu{% endblock %}
 
+{% block extra_css %}
+<style>
+    /* Mood Check-in Modal (Dark Glassmorphism Theme) */
+    .mood-modal-content {
+        background: radial-gradient(circle at top, rgba(100, 161, 157, 0.22) 0%, rgba(18, 18, 18, 0.96) 80%);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(100, 161, 157, 0.45);
+        border-radius: 20px;
+        color: #fff;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.75);
+    }
+    .mood-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+    .mood-item {
+        background-color: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        padding: 14px 8px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        text-align: center;
+    }
+    .mood-item:hover {
+        background-color: rgba(100, 161, 157, 0.2);
+        border-color: #64a19d;
+        transform: translateY(-3px);
+    }
+    .mood-emoji {
+        font-size: 2rem;
+        display: block;
+        margin-bottom: 6px;
+    }
+    .mood-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.9);
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <!-- Masthead-->
 <header class="masthead">
@@ -11,10 +55,10 @@
             <div class="text-center">
                 <h1 class="mx-auto my-0 text-uppercase">Zencare</h1>
                 <h2 class="text-white-50 mx-auto mt-2 mb-5">Temukan ketenangan di tengah hiruk-pikuk. Ruang aman untuk memantau tingkat stres dan merawat pikiranmu setiap hari.</h2>
-            <div class="d-flex justify-content-center gap-3 flex-wrap">
-                <a class="btn btn-primary" href="#about">Eksplorasi Fitur</a>
-                <a class="btn btn-primary" href="{% url 'hope_wall' %}">Want to feel good?</a>
-            </div>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a class="btn btn-primary" href="#features">Eksplorasi Fitur</a>
+                    <a class="btn btn-primary" href="{% url 'hope_wall' %}">Want to feel good?</a>
+                </div>
             </div>
         </div>
     </div>
@@ -51,6 +95,7 @@
                 </div>
             </div>
         </div>
+    </div>
         <!-- Feature One Row-->
         <div class="row gx-0 mb-5 mb-lg-0 justify-content-center">
             <div class="col-lg-6">
@@ -68,12 +113,13 @@
                 </div>
             </div>
         </div>
+    </div>
         <!-- Feature Two Row-->
         <div class="row gx-0 justify-content-center">
             <div class="col-lg-6">
                 <img class="img-fluid" src="{% static 'assets/img/worry.jpeg' %}" alt="Worry Shredder" />
             </div>
-            <div class="col-lg-6 order-lg-first">
+            <div class="col-lg-6">
                 <div class="bg-black text-center h-100 project">
                     <div class="d-flex h-100">
                         <div class="project-text w-100 my-auto text-center text-lg-right">
@@ -86,6 +132,64 @@
             </div>
         </div>
     </div>
+    <!-- Feature Three Row: My Space (Mood Tracker & Personal Insight) -->
+        <div class="row gx-0 justify-content-center">
+            <div class="col-lg-6">
+                <img class="img-fluid" src="{% static 'assets/img/insight.jpeg' %}" alt="My Space" />
+            </div>
+            <div class="col-lg-6">
+                <div class="bg-black text-center h-100 project">
+                    <div class="d-flex h-100">
+                        <div class="project-text w-100 my-auto text-center text-lg-left">
+                            <h4 class="text-white">My Space: Mood Tracker & Insight</h4>
+                            <p class="mb-0 text-white-50">Catat suasana hatimu setiap hari di kalender pribadi dan pantau grafik pola emosimu secara privat langsung dari perangkatmu.</p>
+                            <a class="btn btn-primary mt-3" href="{% url 'my_space' %}">Buka My Space</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+        <!-- Feature Four Row: Mental Health Knowledge Center -->
+        <div class="row gx-0 justify-content-center">
+            <div class="col-lg-6">
+                <img class="img-fluid" src="{% static 'assets/img/knowledge.jpeg' %}" alt="Knowledge Center" />
+            </div>
+            <div class="col-lg-6 order-lg-first">
+                <div class="bg-black text-center h-100 project">
+                    <div class="d-flex h-100">
+                        <div class="project-text w-100 my-auto text-center text-lg-right">
+                            <h4 class="text-white">Knowledge Center & Panduan</h4>
+                            <p class="mb-0 text-white-50">Pelajari teknik menghadapi stres, cara mengakses konseling terjangkau dengan BPJS, hingga panduan mendampingi orang terdekat.</p>
+                            <a class="btn btn-primary mt-3" href="{% url 'knowledge_center' %}">Baca Panduan</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Feature Five Row: Digital Diary -->
+        <div class="row gx-0 mt-5 mt-lg-0 justify-content-center">
+            <div class="col-lg-6">
+                <div class="h-100 w-100 d-flex flex-column align-items-center justify-content-center p-5" style="background: radial-gradient(circle at center, rgba(129, 199, 132, 0.18) 0%, #121212 80%); min-height: 320px;">
+                    <i class="fas fa-book-reader text-primary mb-3" style="font-size: 3.5rem;"></i>
+                    <div class="px-3 py-1 rounded-pill small text-white-75 border border-secondary" style="background: rgba(255, 255, 255, 0.05);">
+                        <i class="fas fa-user-secret text-primary me-2"></i>100% Privat di Perangkatmu
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="bg-black text-center h-100 project">
+                    <div class="d-flex h-100">
+                        <div class="project-text w-100 my-auto text-center text-lg-left">
+                            <h4 class="text-white">Digital Diary & Refleksi</h4>
+                            <p class="mb-0 text-white-50">Catat perjalanan harianmu lengkap dengan skala energi, tingkat stres, topik pantauan, dan pertanyaan refleksi terpandu.</p>
+                            <a class="btn btn-primary mt-3" href="{% url 'digital_diary' %}">Tulis Jurnal</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 </section>
 
 <!-- Contact / Bantuan-->
@@ -141,4 +245,143 @@
         </div>
     </div>
 </section>
+
+<!-- Mood Check-in Modal ("How are you feeling today?") -->
+<div class="modal fade" id="moodCheckModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content mood-modal-content p-3 p-sm-4">
+            <div class="modal-header border-0 pb-0 justify-content-end">
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body text-center pt-1">
+                <!-- Langkah 1: Pilihan Emosi -->
+                <div id="moodSelectionStep">
+                    <h4 class="fw-bold mb-2">How are you feeling today?</h4>
+                    <p class="small text-white-50 mb-4">Ambil jeda sejenak untuk dirimu sendiri. Tidak perlu terburu-buru.</p>
+                    
+                    <div class="mood-grid mb-3">
+                        <div class="mood-item" onclick="selectMood('happy')">
+                            <span class="mood-emoji">😊</span>
+                            <span class="mood-label">Happy</span>
+                        </div>
+                        <div class="mood-item" onclick="selectMood('calm')">
+                            <span class="mood-emoji">😌</span>
+                            <span class="mood-label">Calm</span>
+                        </div>
+                        <div class="mood-item" onclick="selectMood('okay')">
+                            <span class="mood-emoji">😐</span>
+                            <span class="mood-label">Okay</span>
+                        </div>
+                        <div class="mood-item" onclick="selectMood('sad')">
+                            <span class="mood-emoji">😔</span>
+                            <span class="mood-label">Sad</span>
+                        </div>
+                        <div class="mood-item" onclick="selectMood('stressed')">
+                            <span class="mood-emoji">😣</span>
+                            <span class="mood-label">Stressed</span>
+                        </div>
+                        <div class="mood-item" onclick="selectMood('tired')">
+                            <span class="mood-emoji">🥱</span>
+                            <span class="mood-label">Tired</span>
+                        </div>
+                    </div>
+                    <p class="small text-white-50 fst-italic mb-0 mt-3">Your feelings matter. Every day.</p>
+                </div>
+
+                <!-- Langkah 2: Respons Empatik & Rekomendasi Fitur -->
+                <div id="moodResponseStep" class="d-none py-2">
+                    <span id="selectedMoodEmoji" style="font-size: 3rem;" class="d-block mb-3"></span>
+                    <h5 id="moodResponseTitle" class="fw-bold mb-2"></h5>
+                    <p id="moodResponseText" class="small text-white-75 mb-4" style="line-height: 1.6;"></p>
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        <a id="moodActionBtn" href="#" class="btn btn-primary btn-sm px-4 py-2 rounded-pill"></a>
+                        <button type="button" class="btn btn-outline-light btn-sm px-3 py-2 rounded-pill" data-bs-dismiss="modal">Jelajahi Web</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Munculkan modal sambutan otomatis sekali setiap sesi kunjungan baru
+        if (!sessionStorage.getItem('zencare_mood_checked')) {
+            setTimeout(() => {
+                const moodModal = new bootstrap.Modal(document.getElementById('moodCheckModal'));
+                moodModal.show();
+                sessionStorage.setItem('zencare_mood_checked', 'true');
+            }, 800);
+        }
+    });
+
+    const moodResponses = {
+        happy: {
+            emoji: '😊',
+            title: 'Senang mendengarnya!',
+            text: 'Energi positifmu hari ini sangat berharga. Mau bagikan sedikit kalimat hangat untuk teman-teman yang sedang berjuang di Hope Wall?',
+            btnText: 'Kirim Pesan di Hope Wall',
+            btnUrl: "{% url 'kirim_hope' %}"
+        },
+        calm: {
+            emoji: '😌',
+            title: 'Ketenangan yang menenangkan.',
+            text: 'Nikmati rasa damai ini. Kamu bisa tetap bersantai di sini sambil mendengarkan trek dark ambient favoritmu.',
+            btnText: 'Kunjungi Ruang Relaksasi',
+            btnUrl: "{% url 'relax' %}"
+        },
+        okay: {
+            emoji: '😐',
+            title: 'Nggak apa-apa merasa biasa saja.',
+            text: 'Tidak setiap hari harus luar biasa. Kalau kamu butuh sedikit penyegaran pikiran, coba ambil satu pengingat hangat hari ini.',
+            btnText: 'Want to feel good?',
+            btnUrl: "{% url 'hope_wall' %}"
+        },
+        sad: {
+            emoji: '😔',
+            title: 'Peluk jauh untukmu hari ini.',
+            text: 'Sedih itu manusiawi dan kamu tidak harus menanggungnya sendirian. Yuk baca pengingat hangat dari orang-orang yang peduli padamu.',
+            btnText: 'Buka Hope Wall',
+            btnUrl: "{% url 'hope_wall' %}"
+        },
+        stressed: {
+            emoji: '😣',
+            title: 'Tarik napas pelan, lepaskan sejenak.',
+            text: 'Kepalamu pasti sedang penuh sekali. Mari tenangkan detak jantung dengan latihan pernapasan 4-7-8 atau hancurkan bebanmu di Worry Shredder.',
+            btnText: 'Masuk Ruang Relaksasi',
+            btnUrl: "{% url 'relax' %}"
+        },
+        tired: {
+            emoji: '🥱',
+            title: 'Kamu sudah bekerja keras hari ini.',
+            text: 'Istirahat bukan berarti menyerah. Pejamkan mata sejenak, putar musik dark ambient di pojok bawah, dan beri waktu tubuhmu untuk pulih.',
+            btnText: 'Cek Tingkat Stresmu',
+            btnUrl: "{% url 'deteksi' %}"
+        }
+    };
+
+    function selectMood(moodKey) {
+        const data = moodResponses[moodKey];
+        if (!data) return;
+
+        const now = new Date();
+        const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const logs = JSON.parse(localStorage.getItem('zencare_mood_logs') || '{}');
+        logs[dateKey] = moodKey;
+
+        localStorage.setItem('zencare_mood_logs', JSON.stringify(logs));
+        document.getElementById('selectedMoodEmoji').textContent = data.emoji;
+        document.getElementById('moodResponseTitle').textContent = data.title;
+        document.getElementById('moodResponseText').textContent = data.text;
+        
+        const actionBtn = document.getElementById('moodActionBtn');
+        actionBtn.textContent = data.btnText;
+        actionBtn.href = data.btnUrl;
+
+        document.getElementById('moodSelectionStep').classList.add('d-none');
+        document.getElementById('moodResponseStep').classList.remove('d-none');
+    }
+</script>
 {% endblock %}

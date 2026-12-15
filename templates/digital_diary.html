@@ -1,0 +1,539 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Digital Diary - Jurnal Refleksi Privat | Zencare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .diary-wrapper {
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(12, 12, 12, 0.98) 100%), url("{% static 'assets/img/bg-masthead.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        min-height: 100vh;
+        padding-top: 120px;
+        padding-bottom: 80px;
+    }
+    .diary-container {
+        background: rgba(22, 22, 22, 0.94);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+    }
+    /* Sub-Navigasi Tab (Entry / Browse / Insights) */
+    .diary-tabs .btn {
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 6px 16px;
+        color: rgba(255, 255, 255, 0.6);
+        background: transparent;
+        border: 1px solid transparent;
+    }
+    .diary-tabs .btn.active {
+        background: rgba(100, 161, 157, 0.2);
+        color: #64a19d;
+        border-color: rgba(100, 161, 157, 0.5);
+    }
+    /* Chip Mood */
+    .mood-chip {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: rgba(255, 255, 255, 0.8);
+        border-radius: 10px;
+        padding: 5px 12px;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .mood-chip:hover {
+        border-color: #64a19d;
+    }
+    .mood-chip.selected {
+        background: #64a19d;
+        color: #111;
+        font-weight: 700;
+        border-color: #64a19d;
+    }
+    /* Skala Angka 1 - 10 (Energy & Stress) */
+    .scale-box {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 1rem;
+    }
+    .scale-grid {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 4px;
+    }
+    .scale-btn {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.75);
+        border-radius: 7px;
+        padding: 6px 0;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .scale-btn:hover {
+        background: rgba(255, 255, 255, 0.12);
+    }
+    .scale-btn.active-energy {
+        background: #2e7d32;
+        border-color: #4caf50;
+        color: #fff;
+    }
+    .scale-btn.active-stress {
+        background: #8e2424;
+        border-color: #e53935;
+        color: #fff;
+    }
+    /* Standing Topic Pill */
+    .topic-pill {
+        background: rgba(100, 161, 157, 0.15);
+        border: 1px solid rgba(100, 161, 157, 0.4);
+        color: #fff;
+        border-radius: 8px;
+        padding: 4px 10px;
+        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .diary-input {
+        background-color: rgba(14, 14, 14, 0.9) !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        color: #fff !important;
+        border-radius: 12px !important;
+    }
+    .diary-input:focus {
+        border-color: #64a19d !important;
+        box-shadow: none !important;
+    }
+    .entry-archive-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-left: 4px solid #64a19d;
+        border-radius: 12px;
+        padding: 1.25rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="diary-wrapper text-white">
+    <div class="container px-4 px-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <div class="diary-container">
+                    <!-- Top Bar: Tabs & Status Simpan -->
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 mb-4 border-bottom border-secondary border-opacity-25">
+                        <div class="diary-tabs d-flex gap-1">
+                            <button type="button" class="btn active" id="tabBtnEntry" onclick="switchTab('entry')">Entry</button>
+                            <button type="button" class="btn" id="tabBtnBrowse" onclick="switchTab('browse')">Browse</button>
+                            <button type="button" class="btn" id="tabBtnInsights" onclick="switchTab('insights')">Insights</button>
+                        </div>
+                        <span class="small text-white-50" id="saveStatusLabel">
+                            <i class="fas fa-lock text-primary me-1"></i>Privat di perangkatmu
+                        </span>
+                    </div>
+
+                    <!-- ==================== TAB 1: DAILY ENTRY ==================== -->
+                    <div id="tabContentEntry">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4 class="fw-bold mb-0">Daily Entry</h4>
+                            <span class="small text-white-50" id="entryStatusBadge">Belum tersimpan hari ini</span>
+                        </div>
+
+                        <!-- Date & Mood Row -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label small text-white-50 fw-bold">Date</label>
+                                <input type="date" id="diaryDate" class="form-control diary-input" onchange="loadEntryForDate()">
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label small text-white-50 fw-bold">Mood</label>
+                                <div class="d-flex flex-wrap gap-2" id="moodChipsContainer"></div>
+                            </div>
+                        </div>
+
+                        <!-- Energy & Stress Scales (1 - 10) -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="scale-box">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="small fw-bold text-white-75">Energy</span>
+                                        <span class="fw-bold text-success" id="energyValueDisplay">5</span>
+                                    </div>
+                                    <div class="scale-grid" id="energyScaleGrid"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="scale-box">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="small fw-bold text-white-75">Stress</span>
+                                        <span class="fw-bold text-danger" id="stressValueDisplay">5</span>
+                                    </div>
+                                    <div class="scale-grid" id="stressScaleGrid"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Journal Textarea -->
+                        <div class="mb-4">
+                            <label class="form-label small text-white-50 fw-bold">Journal</label>
+                            <textarea id="journalText" rows="5" class="form-control diary-input" placeholder="Apa yang terjadi hari ini, apa maknanya bagimu, dan hal apa yang masih mengganjal?"></textarea>
+                        </div>
+
+                        <!-- Themes or Tags -->
+                        <div class="mb-4">
+                            <label class="form-label small text-white-50 fw-bold">Themes or tags</label>
+                            <input type="text" id="journalTags" class="form-control diary-input" placeholder="contoh: kuliah, keluarga, istirahat, pikiran malam">
+                        </div>
+
+                        <!-- Standing Topics -->
+                        <div class="mb-4 p-3 rounded-4" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07);">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label small text-white-75 fw-bold mb-0">Standing Topics</label>
+                                <span class="small text-white-50" id="topicCountLabel">0 tracked</span>
+                            </div>
+                            <div class="input-group mb-2">
+                                <input type="text" id="newTopicInput" class="form-control diary-input" placeholder="Tambahkan topik yang sedang kamu pantau (beberapa kata)..." onkeypress="if(event.key==='Enter') addStandingTopic()">
+                                <button type="button" class="btn btn-outline-primary px-3" onclick="addStandingTopic()">Add topic</button>
+                            </div>
+                            <div id="standingTopicsList" class="d-flex flex-wrap gap-2 mt-2">
+                                <span class="small text-white-50 fst-italic">Belum ada topik yang dipantau.</span>
+                            </div>
+                        </div>
+
+                        <!-- Guided Reflection -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label small text-white-75 fw-bold mb-0">Reflection</label>
+                                <button type="button" class="btn btn-link btn-sm text-primary text-decoration-none p-0" onclick="rotateReflectionPrompt()">
+                                    <i class="fas fa-sync-alt me-1"></i>Rotate prompts
+                                </button>
+                            </div>
+                            <p class="small text-white-50 mb-2" id="reflectionPromptLabel">Apa yang sebenarnya aku rasakan hari ini?</p>
+                            <textarea id="reflectionAnswer" rows="3" class="form-control diary-input" placeholder="Tuliskan refleksi singkatmu di sini..."></textarea>
+                        </div>
+
+                        <!-- Tombol Simpan -->
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-primary px-4 py-2 rounded-pill fw-bold" onclick="saveDiaryEntry()">
+                                <i class="fas fa-save me-2"></i>Simpan Catatan Hari Ini
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ==================== TAB 2: BROWSE ARCHIVE ==================== -->
+                    <div id="tabContentBrowse" class="d-none">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="fw-bold mb-0">Riwayat Jurnal</h4>
+                            <span class="small text-white-50" id="totalEntriesBadge">0 catatan</span>
+                        </div>
+                        <div id="entriesArchiveList" class="d-flex flex-column gap-3"></div>
+                    </div>
+
+                    <!-- ==================== TAB 3: DIARY INSIGHTS ==================== -->
+                    <div id="tabContentInsights" class="d-none">
+                        <h4 class="fw-bold mb-4">Ringkasan Jurnalmu</h4>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <div class="scale-box text-center">
+                                    <div class="small text-white-50 mb-1">Total Catatan</div>
+                                    <h3 class="fw-bold text-primary mb-0" id="statTotalEntries">0</h3>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="scale-box text-center">
+                                    <div class="small text-white-50 mb-1">Rata-rata Energy</div>
+                                    <h3 class="fw-bold text-success mb-0" id="statAvgEnergy">-</h3>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="scale-box text-center">
+                                    <div class="small text-white-50 mb-1">Rata-rata Stress</div>
+                                    <h3 class="fw-bold text-danger mb-0" id="statAvgStress">-</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="scale-box">
+                            <h6 class="fw-bold text-white-75 mb-2">Catatan Pola Emosi</h6>
+                            <p class="small text-white-50 mb-0" id="diaryInsightSummary">Mulai tulis catatan harian pertamamu di tab Entry untuk melihat ringkasan pola energi dan stresmu di sini.</p>
+                        </div>
+                        <div class="scale-box mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <h6 class="fw-bold text-white-75 mb-1">Kontrol Data Privat</h6>
+                                <p class="small text-white-50 mb-0">Simpan cadangan jurnal ke perangkatmu atau bersihkan seluruh riwayat secara permanen.</p>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="exportDiaryBackup()">
+                                    <i class="fas fa-download me-1"></i>Backup (.json)
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="clearAllDiary()">
+                                    <i class="fas fa-trash-alt me-1"></i>Hapus Semua
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const diaryMoods = ['None', 'Steady', 'Clear', 'Content', 'Grateful', 'Restless', 'Anxious', 'Angry', 'Sad', 'Numb', 'Drained'];
+    const reflectionPrompts = [
+        "Apa yang sebenarnya aku rasakan hari ini?",
+        "Hal kecil apa yang patut aku syukuri meski hari ini terasa berat?",
+        "Beban pikiran mana yang sebenarnya berada di luar kendaliku?",
+        "Jika sahabatku merasakan hal yang sama hari ini, kalimat apa yang akan aku ucapkan padanya?",
+        "Apa satu hal sederhana yang bisa aku lakukan malam ini agar tidur lebih nyenyak?"
+    ];
+
+    let selectedMood = 'None';
+    let selectedEnergy = 5;
+    let selectedStress = 5;
+    let currentPromptIdx = 0;
+
+    function getDiaryStore() {
+        return JSON.parse(localStorage.getItem('zencare_digital_diary') || '{}');
+    }
+
+    function getStandingTopics() {
+        return JSON.parse(localStorage.getItem('zencare_standing_topics') || '[]');
+    }
+
+    function initScalesAndMoods() {
+        // Render Mood Chips
+        const moodContainer = document.getElementById('moodChipsContainer');
+        moodContainer.innerHTML = diaryMoods.map(m => `
+            <button type="button" class="mood-chip ${m === selectedMood ? 'selected' : ''}" onclick="setDiaryMood('${m}')">${m}</button>
+        `).join('');
+
+        // Render Energy 1-10
+        const energyGrid = document.getElementById('energyScaleGrid');
+        energyGrid.innerHTML = Array.from({length: 10}, (_, i) => i + 1).map(n => `
+            <button type="button" class="scale-btn ${n === selectedEnergy ? 'active-energy' : ''}" onclick="setEnergy(${n})">${n}</button>
+        `).join('');
+        document.getElementById('energyValueDisplay').textContent = selectedEnergy;
+
+        // Render Stress 1-10
+        const stressGrid = document.getElementById('stressScaleGrid');
+        stressGrid.innerHTML = Array.from({length: 10}, (_, i) => i + 1).map(n => `
+            <button type="button" class="scale-btn ${n === selectedStress ? 'active-stress' : ''}" onclick="setStress(${n})">${n}</button>
+        `).join('');
+        document.getElementById('stressValueDisplay').textContent = selectedStress;
+    }
+
+    function setDiaryMood(m) {
+        selectedMood = m;
+        initScalesAndMoods();
+    }
+
+    function setEnergy(n) {
+        selectedEnergy = n;
+        initScalesAndMoods();
+    }
+
+    function setStress(n) {
+        selectedStress = n;
+        initScalesAndMoods();
+    }
+
+    function rotateReflectionPrompt() {
+        currentPromptIdx = (currentPromptIdx + 1) % reflectionPrompts.length;
+        document.getElementById('reflectionPromptLabel').textContent = reflectionPrompts[currentPromptIdx];
+    }
+
+    function renderStandingTopics() {
+        const topics = getStandingTopics();
+        document.getElementById('topicCountLabel').textContent = `${topics.length} tracked`;
+        const listEl = document.getElementById('standingTopicsList');
+
+        if (topics.length === 0) {
+            listEl.innerHTML = `<span class="small text-white-50 fst-italic">Belum ada topik yang dipantau.</span>`;
+            return;
+        }
+
+        listEl.innerHTML = topics.map((t, idx) => `
+            <span class="topic-pill">
+                ${t}
+                <i class="fas fa-times text-white-50" style="cursor:pointer;" onclick="removeStandingTopic(${idx})"></i>
+            </span>
+        `).join('');
+    }
+
+    function addStandingTopic() {
+        const input = document.getElementById('newTopicInput');
+        const val = input.value.trim();
+        if (!val) return;
+        const topics = getStandingTopics();
+        topics.push(val);
+        localStorage.setItem('zencare_standing_topics', JSON.stringify(topics));
+        input.value = '';
+        renderStandingTopics();
+    }
+
+    function removeStandingTopic(idx) {
+        const topics = getStandingTopics();
+        topics.splice(idx, 1);
+        localStorage.setItem('zencare_standing_topics', JSON.stringify(topics));
+        renderStandingTopics();
+    }
+
+    function loadEntryForDate() {
+        const dateVal = document.getElementById('diaryDate').value;
+        const store = getDiaryStore();
+        const entry = store[dateVal];
+
+        if (entry) {
+            selectedMood = entry.mood || 'None';
+            selectedEnergy = entry.energy || 5;
+            selectedStress = entry.stress || 5;
+            document.getElementById('journalText').value = entry.journal || '';
+            document.getElementById('journalTags').value = entry.tags || '';
+            document.getElementById('reflectionPromptLabel').textContent = entry.prompt || reflectionPrompts[0];
+            document.getElementById('reflectionAnswer').value = entry.reflection || '';
+            document.getElementById('entryStatusBadge').innerHTML = `<span class="text-primary"><i class="fas fa-check-circle me-1"></i>Tersimpan</span>`;
+        } else {
+            selectedMood = 'None';
+            selectedEnergy = 5;
+            selectedStress = 5;
+            document.getElementById('journalText').value = '';
+            document.getElementById('journalTags').value = '';
+            document.getElementById('reflectionAnswer').value = '';
+            document.getElementById('entryStatusBadge').textContent = 'Belum tersimpan untuk tanggal ini';
+        }
+        initScalesAndMoods();
+    }
+
+    function saveDiaryEntry() {
+        const dateVal = document.getElementById('diaryDate').value;
+        if (!dateVal) return;
+
+        const store = getDiaryStore();
+        store[dateVal] = {
+            date: dateVal,
+            mood: selectedMood,
+            energy: selectedEnergy,
+            stress: selectedStress,
+            journal: document.getElementById('journalText').value.trim(),
+            tags: document.getElementById('journalTags').value.trim(),
+            prompt: document.getElementById('reflectionPromptLabel').textContent,
+            reflection: document.getElementById('reflectionAnswer').value.trim(),
+            updatedAt: new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'})
+        };
+
+        localStorage.setItem('zencare_digital_diary', JSON.stringify(store));
+        document.getElementById('entryStatusBadge').innerHTML = `<span class="text-success"><i class="fas fa-check-circle me-1"></i>Tersimpan pukul ${store[dateVal].updatedAt}</span>`;
+    }
+
+    function renderBrowseAndInsights() {
+        const store = getDiaryStore();
+        const entries = Object.values(store).sort((a, b) => b.date.localeCompare(a.date));
+
+        // Tab Browse
+        document.getElementById('totalEntriesBadge').textContent = `${entries.length} catatan`;
+        const archiveList = document.getElementById('entriesArchiveList');
+
+        if (entries.length === 0) {
+            archiveList.innerHTML = `<p class="text-center text-white-50 py-4">Belum ada catatan jurnal tersimpan. Yuk mulai tulis di tab Entry!</p>`;
+        } else {
+            archiveList.innerHTML = entries.map(e => `
+                <div class="entry-archive-card">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                        <div>
+                            <strong class="text-white">${e.date}</strong>
+                            <span class="badge bg-primary bg-opacity-25 text-primary ms-2">${e.mood}</span>
+                        </div>
+                        <div class="small text-white-50">
+                            Energy: <strong class="text-success">${e.energy}/10</strong> · Stress: <strong class="text-danger">${e.stress}/10</strong>
+                        </div>
+                    </div>
+                    ${e.journal ? `<p class="small text-white-75 mb-2" style="white-space: pre-line;">${e.journal}</p>` : ''}
+                    ${e.reflection ? `<div class="small fst-italic text-white-50 border-start border-primary ps-2 mb-2">"${e.reflection}"</div>` : ''}
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <span class="small text-primary">${e.tags ? '#' + e.tags.split(',').map(t => t.trim()).join(' #') : ''}</span>
+                        <button class="btn btn-sm btn-outline-light py-0 px-2" style="font-size:0.75rem;" onclick="editArchivedDate('${e.date}')">Buka / Edit</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Tab Insights
+        document.getElementById('statTotalEntries').textContent = entries.length;
+        if (entries.length > 0) {
+            const avgE = (entries.reduce((acc, cur) => acc + cur.energy, 0) / entries.length).toFixed(1);
+            const avgS = (entries.reduce((acc, cur) => acc + cur.stress, 0) / entries.length).toFixed(1);
+            document.getElementById('statAvgEnergy').textContent = `${avgE}/10`;
+            document.getElementById('statAvgStress').textContent = `${avgS}/10`;
+
+            document.getElementById('diaryInsightSummary').textContent =
+                avgS >= 7
+                ? "Tingkat stres rata-ratamu di jurnal tergolong tinggi. Pastikan kamu memberi ruang untuk istirahat dan melepaskan beban di Ruang Relaksasi."
+                : "Kamu konsisten merefleksikan harimu dengan baik. Terus pertahankan kebiasaan menulis jurnal ini untuk menjaga kejernihan pikiran.";
+        }
+    }
+
+    function editArchivedDate(dateStr) {
+        document.getElementById('diaryDate').value = dateStr;
+        loadEntryForDate();
+        switchTab('entry');
+    }
+
+    function switchTab(tabName) {
+        ['entry', 'browse', 'insights'].forEach(t => {
+            document.getElementById(`tabContent${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.add('d-none');
+            document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.remove('active');
+        });
+        document.getElementById(`tabContent${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`).classList.remove('d-none');
+        document.getElementById(`tabBtn${tabName.charAt(0).toUpperCase() + tabName.slice(1)}`).classList.add('active');
+
+        if (tabName === 'browse' || tabName === 'insights') {
+            renderBrowseAndInsights();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        document.getElementById('diaryDate').value = todayStr;
+        renderStandingTopics();
+        loadEntryForDate();
+    });
+    
+    function exportDiaryBackup() {
+        const store = getDiaryStore();
+        if (Object.keys(store).length === 0) {
+            alert('Belum ada catatan jurnal untuk di-backup.');
+            return;
+        }
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(store, null, 2));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", `zencare-diary-backup-${new Date().toISOString().slice(0,10)}.json`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+    }
+
+    function clearAllDiary() {
+        if (confirm('Yakin ingin menghapus seluruh catatan jurnal dan topik pantauan dari browser ini? Tindakan ini tidak bisa dibatalkan.')) {
+            localStorage.removeItem('zencare_digital_diary');
+            localStorage.removeItem('zencare_standing_topics');
+            renderStandingTopics();
+            loadEntryForDate();
+            renderBrowseAndInsights();
+            alert('Seluruh catatan jurnal telah dihapus secara permanen.');
+        }
+    }
+</script>
+{% endblock %}

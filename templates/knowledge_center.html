@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Knowledge Center - Panduan Kesehatan Mental | Zencare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edu-wrapper {
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(12, 12, 12, 0.98) 100%), url("{% static 'assets/img/bg-masthead.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        min-height: 100vh;
+        padding-top: 120px;
+        padding-bottom: 80px;
+    }
+    .edu-card {
+        background: rgba(24, 24, 24, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .edu-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(100, 161, 157, 0.5);
+    }
+    .edu-card-banner {
+        height: 75px;
+        position: relative;
+    }
+    .edu-card-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: #1a1a1a;
+        border: 2px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        position: absolute;
+        bottom: -24px;
+        left: 24px;
+    }
+    .edu-card-body {
+        padding: 36px 24px 24px 24px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="edu-wrapper text-white">
+    <div class="container px-4 px-lg-5">
+        <!-- Header & Crisis Banner (Adaptasi Gambar 3) -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-5 pb-3 border-bottom border-secondary">
+            <div>
+                <h1 class="text-uppercase mb-1">You Can Find Support</h1>
+                <p class="text-white-50 mb-0">Panduan praktis memahami kondisi mental, cara menghadapi stres, dan akses bantuan resmi.</p>
+            </div>
+            <a href="tel:119" class="btn btn-danger rounded-pill px-4 py-2 fw-bold shadow-sm">
+                <i class="fas fa-phone-alt me-2"></i>Dalam Krisis? Hubungi 119 ext. 8
+            </a>
+        </div>
+
+        <!-- 6 Kartu Knowledge Center -->
+        <div class="row g-4">
+            <!-- Kartu 1 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="edu-card">
+                    <div class="edu-card-banner" style="background: linear-gradient(135deg, rgba(149,117,205,0.35), rgba(30,30,30,0.9));">
+                        <div class="edu-card-icon text-info"><i class="fas fa-user-md"></i></div>
+                    </div>
+                    <div class="edu-card-body">
+                        <div>
+                            <h5 class="fw-bold mb-2">Mencari Bantuan Profesional</h5>
+                            <p class="small text-white-50">Kenali perbedaan psikolog klinis dan psikiater, serta langkah mudah memulai sesi konsultasi pertamamu.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm rounded-pill align-self-start px-3 mt-3" onclick="openArticle(0)">Baca Panduan</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu 2 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="edu-card">
+                    <div class="edu-card-banner" style="background: linear-gradient(135deg, rgba(100,161,157,0.4), rgba(30,30,30,0.9));">
+                        <div class="edu-card-icon text-primary"><i class="fas fa-spa"></i></div>
+                    </div>
+                    <div class="edu-card-body">
+                        <div>
+                            <h5 class="fw-bold mb-2">Cara Menghadapi Stres (How to Cope)</h5>
+                            <p class="small text-white-50">Pelajari tanda-tanda kelelahan emosional (*burnout*), teknik *grounding* 5-4-3-2-1, dan cara merawat diri saat tertekan.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm rounded-pill align-self-start px-3 mt-3" onclick="openArticle(1)">Pelajari Teknik</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu 3 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="edu-card">
+                    <div class="edu-card-banner" style="background: linear-gradient(135deg, rgba(212,163,115,0.35), rgba(30,30,30,0.9));">
+                        <div class="edu-card-icon text-warning"><i class="fas fa-book-medical"></i></div>
+                    </div>
+                    <div class="edu-card-body">
+                        <div>
+                            <h5 class="fw-bold mb-2">Mengenal Terapi & Penanganan</h5>
+                            <p class="small text-white-50">Apa yang sebenarnya terjadi di ruang konseling? Pahami jenis terapi psikologis dan cara menyiapkan diri sebelum janji temu.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm rounded-pill align-self-start px-3 mt-3" onclick="openArticle(2)">Lihat Penjelasan</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu 4 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="edu-card">
+                    <div class="edu-card-banner" style="background: linear-gradient(135deg, rgba(229,115,115,0.35), rgba(30,30,30,0.9));">
+                        <div class="edu-card-icon text-danger"><i class="fas fa-hand-holding-heart"></i></div>
+                    </div>
+                    <div class="edu-card-body">
+                        <div>
+                            <h5 class="fw-bold mb-2">Akses Layanan Terjangkau & BPJS</h5>
+                            <p class="small text-white-50">Konseling tidak harus mahal. Ketahui cara mengakses poli jiwa di Puskesmas/RSUD dengan BPJS maupun layanan gratis.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm rounded-pill align-self-start px-3 mt-3" onclick="openArticle(3)">Cek Opsi Biaya</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu 5 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="edu-card">
+                    <div class="edu-card-banner" style="background: linear-gradient(135deg, rgba(100,181,246,0.35), rgba(30,30,30,0.9));">
+                        <div class="edu-card-icon text-info"><i class="fas fa-users"></i></div>
+                    </div>
+                    <div class="edu-card-body">
+                        <div>
+                            <h5 class="fw-bold mb-2">Membantu Orang Terdekat</h5>
+                            <p class="small text-white-50">Panduan menjadi pendengar yang baik tanpa menghakimi saat teman atau anggota keluarga sedang mengalami masa sulit.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm rounded-pill align-self-start px-3 mt-3" onclick="openArticle(4)">Cara Mendampingi</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu 6 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="edu-card">
+                    <div class="edu-card-banner" style="background: linear-gradient(135deg, rgba(129,199,132,0.35), rgba(30,30,30,0.9));">
+                        <div class="edu-card-icon text-success"><i class="fas fa-life-ring"></i></div>
+                    </div>
+                    <div class="edu-card-body">
+                        <div>
+                            <h5 class="fw-bold mb-2">Dapatkan Bantuan Sekarang</h5>
+                            <p class="small text-white-50">Daftar kontak darurat, hotline pencegahan bunuh diri, dan layanan obrolan krisis yang bisa dihubungi segera.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm rounded-pill align-self-start px-3 mt-3" onclick="openArticle(5)">Lihat Kontak Darurat</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Modal Baca Artikel Panduan -->
+<div class="modal fade" id="articleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content bg-dark text-white border-secondary rounded-4 p-3 p-sm-4">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title fw-bold" id="articleTitle"></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-white-75" id="articleBody" style="line-height: 1.75;"></div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-light btn-sm rounded-pill px-4" data-bs-dismiss="modal">Tutup Panduan</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const articles = [
+        {
+            title: "Mencari Bantuan Profesional: Psikolog vs Psikiater",
+            content: `<p><strong>1. Psikolog Klinis:</strong> Berfokus pada asesmen psikologis dan terapi bicara (psikoterapi) untuk membantu mengubah pola pikir, mengelola emosi, dan menyelesaikan trauma tanpa meresepkan obat.</p>
+                      <p><strong>2. Psikiater (Dokter Spesialis Kedokteran Jiwa):</strong> Dokter medis yang dapat mendiagnosis gangguan mental secara klinis serta meresepkan obat-obatan jika diperlukan untuk menyeimbangkan kimia otak.</p>
+                      <p class="mb-0 text-primary">Tips memulai: Tuliskan 3 keluhan utama yang paling mengganggu tidur atau aktivitasmu sehari-hari sebelum sesi dimulai.</p>`
+        },
+        {
+            title: "Teknik Grounding 5-4-3-2-1 Saat Cemas Melanda",
+            content: `<p>Ketika pikiran terasa melayang atau panik, alihkan fokusmu kembali ke tubuh dan lingkungan sekitar dengan menyebutkan:</p>
+                      <ul>
+                        <li><strong>5 benda</strong> yang bisa kamu lihat di sekitarmu sekarang.</li>
+                        <li><strong>4 permukaan</strong> yang bisa kamu sentuh (meja, pakaian, selimut).</li>
+                        <li><strong>3 suara</strong> yang bisa kamu dengar (kipas angin, hujan, musik latar).</li>
+                        <li><strong>2 aroma</strong> yang bisa kamu cium.</li>
+                        <li><strong>1 hal baik</strong> tentang dirimu hari ini karena sudah bertahan.</li>
+                      </ul>`
+        },
+        {
+            title: "Mengenal Terapi & Proses Pemulihan",
+            content: `<p>Konseling bukanlah tempat di mana kamu akan diceramahi atau dihakimi. Dalam terapi seperti <em>Cognitive Behavioral Therapy (CBT)</em>, kamu dan terapis bekerja sama mengenali pikiran otomatis yang menyakitkan dan melatih respons baru yang lebih sehat.</p>
+                      <p class="mb-0">Wajar jika di sesi pertama kamu merasa canggung atau menangis—ruang konseling memang diciptakan aman untuk itu.</p>`
+        },
+        {
+            title: "Akses Layanan Konseling Terjangkau & BPJS Kesehatan",
+            content: `<p>Kesehatan mental juga ditanggung oleh layanan publik di Indonesia:</p>
+                      <ul>
+                        <li><strong>Puskesmas:</strong> Beberapa Puskesmas kini menyediakan layanan psikolog klinis gratis/terjangkau.</li>
+                        <li><strong>BPJS Kesehatan:</strong> Kunjungi Faskes Tingkat 1 (Puskesmas/Klinik) untuk berkonsultasi dan meminta surat rujukan ke Poli Jiwa RSUD jika dibutuhkan.</li>
+                        <li><strong>Layanan Kampus / LSM:</strong> Banyak biro psikologi universitas dan komunitas (seperti Into The Light ID) menyediakan konseling sebaya gratis.</li>
+                      </ul>`
+        },
+        {
+            title: "Cara Mendampingi Teman yang Sedang Terpuruk",
+            content: `<p>Saat seseorang bercerita tentang bebannya, mereka sering kali tidak butuh solusi instan—mereka butuh didengarkan.</p>
+                      <ul>
+                        <li><strong>Hindari kalimat membandingkan:</strong> Seperti <em>"Masih mending kamu, coba lihat orang lain..."</em></li>
+                        <li><strong>Gunakan kalimat validasi:</strong> Seperti <em>"Kedengarannya berat banget ya buat kamu. Aku di sini kalau kamu mau cerita."</em></li>
+                        <li><strong>Tawarkan bantuan konkret:</strong> Seperti menemani makan atau membantu tugas kecilnya.</li>
+                      </ul>`
+        },
+        {
+            title: "Kontak Darurat & Layanan Krisis Indonesia",
+            content: `<p>Jika kamu atau seseorang di dekatmu berada dalam bahaya atau memiliki pikiran untuk menyakiti diri sendiri, segera hubungi:</p>
+                      <ul>
+                        <li><strong>Layanan Darurat Nasional / SEJIWA:</strong> Telepon <a href="tel:119" class="text-primary fw-bold">119 ext. 8</a></li>
+                        <li><strong>Panggilan Darurat Terpadu:</strong> Telepon <a href="tel:112" class="text-primary fw-bold">112</a></li>
+                        <li><strong>Direktori Psikolog HIMPSI:</strong> <a href="https://himpsi.or.id/" target="_blank" class="text-primary">himpsi.or.id</a></li>
+                      </ul>`
+        }
+    ];
+
+    function openArticle(index) {
+        document.getElementById('articleTitle').textContent = articles[index].title;
+        document.getElementById('articleBody').innerHTML = articles[index].content;
+        const modal = new bootstrap.Modal(document.getElementById('articleModal'));
+        modal.show();
+    }
+</script>
+{% endblock %}

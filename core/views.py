@@ -93,3 +93,12 @@ def kirim_hope(request):
             status_kirim = 'gagal'
 
     return render(request, 'kirim_hope.html', {'status_kirim': status_kirim})
+
+def my_space(request):
+    return render(request, 'my_space.html')
+
+def knowledge_center(request):
+    return render(request, 'knowledge_center.html')
+
+def digital_diary(request):
+    return render(request, 'digital_diary.html')

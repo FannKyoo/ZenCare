@@ -1,0 +1,439 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Space - Mood Tracker & Insight | Zencare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .myspace-wrapper {
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(12, 12, 12, 0.98) 100%), url("{% static 'assets/img/bg-masthead.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        min-height: 100vh;
+        padding-top: 120px;
+        padding-bottom: 80px;
+    }
+    .bento-card {
+        background: rgba(24, 24, 24, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 18px;
+        padding: 1.5rem;
+        height: 100%;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+    .bento-card-accent {
+        background: radial-gradient(circle at top right, rgba(100, 161, 157, 0.2) 0%, rgba(24, 24, 24, 0.95) 75%);
+        border: 1px solid rgba(100, 161, 157, 0.4);
+    }
+    /* Kalender Mood Tracker */
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 8px;
+        text-align: center;
+    }
+    .cal-day-header {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.45);
+        padding-bottom: 6px;
+    }
+    .cal-cell {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 2px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    .cal-cell:hover {
+        background: rgba(255, 255, 255, 0.06);
+    }
+    .cal-cell.today {
+        border: 1px solid #64a19d;
+        background: rgba(100, 161, 157, 0.12);
+    }
+    .cal-date-num {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 4px;
+    }
+    .cal-mood-dot {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1px dashed rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+    }
+    .cal-mood-dot.filled {
+        border: none;
+    }
+    /* Grafik Batang 7 Hari */
+    .mood-bar-container {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        height: 110px;
+        padding-top: 15px;
+        gap: 8px;
+    }
+    .mood-bar-col {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100%;
+        justify-content: flex-end;
+    }
+    .mood-bar {
+        width: 100%;
+        max-width: 18px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        transition: height 0.4s ease, background 0.3s ease;
+    }
+    /* Progress Bar Intensitas */
+    .insight-meter {
+        height: 10px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+    }
+    .insight-meter-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #64a19d, #a3d9a5);
+        border-radius: 99px;
+        transition: width 0.5s ease;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="myspace-wrapper text-white">
+    <div class="container px-4 px-lg-5">
+        <div class="d-flex justify-content-between align-items-end flex-wrap mb-4">
+            <div>
+                <h1 class="text-uppercase mb-1">My Space</h1>
+                <p class="text-white-50 mb-0">Catatan emosimu tersimpan privat hanya di perangkat ini.</p>
+            </div>
+            <button class="btn btn-primary rounded-pill px-4 mt-3 mt-md-0" onclick="openMoodPickerForToday()">
+                <i class="fas fa-plus me-2"></i>Catat Mood Hari Ini
+            </button>
+        </div>
+
+        <div class="row g-4">
+            <!-- KOLOM KIRI: MOOD TRACKER (KALENDER BULANAN) -->
+            <div class="col-lg-5">
+                <div class="bento-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h3 class="fw-bold mb-0" id="moodCountHeader">0/30</h3>
+                            <span class="small text-white-50" id="monthLabel">Moods logged this month</span>
+                        </div>
+                        <button class="btn btn-sm btn-outline-primary rounded-circle" style="width: 38px; height: 38px;" onclick="openMoodPickerForToday()" title="Tambah Mood Hari Ini">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <hr class="border-secondary opacity-25 my-3">
+                    <div class="calendar-grid mb-2">
+                        <div class="cal-day-header">Min</div>
+                        <div class="cal-day-header">Sen</div>
+                        <div class="cal-day-header">Sel</div>
+                        <div class="cal-day-header">Rab</div>
+                        <div class="cal-day-header">Kam</div>
+                        <div class="cal-day-header">Jum</div>
+                        <div class="cal-day-header">Sab</div>
+                    </div>
+                    <div class="calendar-grid" id="calendarDaysGrid"></div>
+                </div>
+            </div>
+
+            <!-- KOLOM KANAN: PERSONAL INSIGHT (BENTO GRID) -->
+            <div class="col-lg-7">
+                <div class="row g-3">
+                    <!-- Weekly Summary -->
+                    <div class="col-12">
+                        <div class="bento-card bento-card-accent">
+                            <div class="d-flex align-items-start gap-3">
+                                <div id="summaryEmoji" style="font-size: 2.5rem;">🌿</div>
+                                <div class="flex-grow-1">
+                                    <span class="badge bg-primary bg-opacity-25 text-primary mb-1">Your Weekly Summary</span>
+                                    <h5 class="fw-bold mb-1" id="summaryHeadline">Mulai catat suasana hatimu hari ini.</h5>
+                                    <p class="small text-white-75 mb-3" id="summaryAdvice">Klik tanggal mana pun di kalender untuk merekam perasaanmu dan melihat pola emosimu minggu ini.</p>
+                                    <div class="insight-meter mb-1">
+                                        <div class="insight-meter-fill" id="positivityBar" style="width: 50%;"></div>
+                                    </div>
+                                    <div class="d-flex justify-content-between small text-white-50" style="font-size: 0.72rem;">
+                                        <span>Butuh Istirahat</span>
+                                        <span>Seimbang & Tenang</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Today Reflection -->
+                    <div class="col-md-6">
+                        <div class="bento-card d-flex flex-column justify-content-between">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold text-uppercase mb-0 text-white-50">Today Reflection</h6>
+                                <button type="button" class="btn btn-sm text-primary p-0 border-0" onclick="cycleReflection()" title="Ganti Kutipan Refleksi">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                            <p class="small fst-italic text-white-75 my-2" id="dailyReflectionQuote" style="transition: opacity 0.25s ease;">
+                                "Bersikaplah lembut pada pikiranmu sendiri. Pemulihan bukan garis lurus—fokuslah menghargai perasaanmu hari ini, bukan memaksanya."
+                            </p>
+                            <div class="small text-primary" id="dailyReflectionAuthor">— Catatan Zencare</div>
+                        </div>
+                    </div>
+
+                    <!-- Mood Graph (7 Hari Terakhir) -->
+                    <div class="col-md-6">
+                        <div class="bento-card d-flex flex-column justify-content-between">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="fw-bold text-uppercase mb-0 text-white-50">Mood Graph (7 Hari)</h6>
+                                <i class="fas fa-chart-bar text-primary"></i>
+                            </div>
+                            <div class="mood-bar-container" id="weeklyGraphContainer"></div>
+                        </div>
+                    </div>
+
+                    <!-- Pintasan Aksi Cepat -->
+                    <div class="col-12">
+                        <div class="bento-card py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <span class="small text-white-50"><i class="fas fa-compass text-primary me-2"></i>Butuh ruang menenangkan diri sekarang?</span>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'relax' %}" class="btn btn-sm btn-outline-light rounded-pill px-3">Latihan Napas</a>
+                                <a href="{% url 'hope_wall' %}" class="btn btn-sm btn-primary rounded-pill px-3">Hope Wall</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Modal Pilih Mood untuk Tanggal Tertentu -->
+<div class="modal fade" id="pickDateMoodModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content bg-dark text-white border-secondary rounded-4 p-3">
+            <div class="modal-header border-0 pb-1">
+                <h6 class="modal-title fw-bold" id="pickerModalTitle">Catat Mood</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="row g-2">
+                    <div class="col-4"><button class="btn btn-outline-secondary w-100 py-2" onclick="saveMoodForDate('happy')">😊<br><small>Happy</small></button></div>
+                    <div class="col-4"><button class="btn btn-outline-secondary w-100 py-2" onclick="saveMoodForDate('calm')">😌<br><small>Calm</small></button></div>
+                    <div class="col-4"><button class="btn btn-outline-secondary w-100 py-2" onclick="saveMoodForDate('okay')">😐<br><small>Okay</small></button></div>
+                    <div class="col-4"><button class="btn btn-outline-secondary w-100 py-2" onclick="saveMoodForDate('sad')">😔<br><small>Sad</small></button></div>
+                    <div class="col-4"><button class="btn btn-outline-secondary w-100 py-2" onclick="saveMoodForDate('stressed')">😣<br><small>Stressed</small></button></div>
+                    <div class="col-4"><button class="btn btn-outline-secondary w-100 py-2" onclick="saveMoodForDate('tired')">🥱<br><small>Tired</small></button></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const moodMeta = {
+        happy:    { emoji: '😊', color: '#4caf50', score: 95, label: 'Bahagia' },
+        calm:     { emoji: '😌', color: '#64a19d', score: 85, label: 'Tenang' },
+        okay:     { emoji: '😐', color: '#a68a64', score: 65, label: 'Biasa Saja' },
+        tired:    { emoji: '🥱', color: '#78909c', score: 45, label: 'Lelah' },
+        sad:      { emoji: '😔', color: '#9575cd', score: 30, label: 'Sedih' },
+        stressed: { emoji: '😣', color: '#ff7043', score: 20, label: 'Stres' }
+    };
+
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const todayDate = now.getDate();
+    let selectedDateKey = null;
+    let pickerModalInstance = null;
+
+    function getMoodLogs() {
+        return JSON.parse(localStorage.getItem('zencare_mood_logs') || '{}');
+    }
+
+    function formatDateKey(y, m, d) {
+        return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function openMoodPicker(dateKey, labelText) {
+        selectedDateKey = dateKey;
+        document.getElementById('pickerModalTitle').textContent = labelText;
+        pickerModalInstance = new bootstrap.Modal(document.getElementById('pickDateMoodModal'));
+        pickerModalInstance.show();
+    }
+
+    function openMoodPickerForToday() {
+        openMoodPicker(formatDateKey(year, month, todayDate), `Mood Hari Ini (${todayDate}/${month + 1})`);
+    }
+
+    function saveMoodForDate(moodKey) {
+        if (!selectedDateKey) return;
+        const logs = getMoodLogs();
+        logs[selectedDateKey] = moodKey;
+        localStorage.setItem('zencare_mood_logs', JSON.stringify(logs));
+        if (pickerModalInstance) pickerModalInstance.hide();
+        renderAll();
+    }
+
+    function renderCalendar() {
+        const logs = getMoodLogs();
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        
+        const grid = document.getElementById('calendarDaysGrid');
+        grid.innerHTML = '';
+        let loggedCount = 0;
+
+        for (let i = 0; i < firstDay; i++) {
+            grid.innerHTML += `<div></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+            const key = formatDateKey(year, month, d);
+            const mood = logs[key];
+            if (mood) loggedCount++;
+
+            const isToday = (d === todayDate) ? 'today' : '';
+            const dotStyle = mood ? `background-color: ${moodMeta[mood].color};` : '';
+            const dotClass = mood ? 'cal-mood-dot filled' : 'cal-mood-dot';
+            const emoji = mood ? moodMeta[mood].emoji : '';
+
+            grid.innerHTML += `
+                <div class="cal-cell ${isToday}" onclick="openMoodPicker('${key}', 'Tanggal ${d} ${monthNames[month]}')">
+                    <span class="cal-date-num">${d}</span>
+                    <div class="${dotClass}" style="${dotStyle}">${emoji}</div>
+                </div>
+            `;
+        }
+
+        document.getElementById('moodCountHeader').textContent = `${loggedCount}/${daysInMonth}`;
+        document.getElementById('monthLabel').textContent = `Moods logged in ${monthNames[month]} ${year}`;
+    }
+
+    function renderInsights() {
+        const logs = getMoodLogs();
+        const graphContainer = document.getElementById('weeklyGraphContainer');
+        graphContainer.innerHTML = '';
+
+        const dayLabels = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        let totalScore = 0;
+        let countedDays = 0;
+        let stressOrSadCount = 0;
+
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date(year, month, todayDate - i);
+            const key = formatDateKey(d.getFullYear(), d.getMonth(), d.getDate());
+            const mood = logs[key];
+            const score = mood ? moodMeta[mood].score : 12;
+            const color = mood ? moodMeta[mood].color : 'rgba(255,255,255,0.12)';
+
+            if (mood) {
+                totalScore += moodMeta[mood].score;
+                countedDays++;
+                if (mood === 'stressed' || mood === 'sad' || mood === 'tired') stressOrSadCount++;
+            }
+
+            graphContainer.innerHTML += `
+                <div class="mood-bar-col">
+                    <div class="mood-bar" style="height: ${score}%; background-color: ${color};" title="${mood ? moodMeta[mood].label : 'Belum dicatat'}"></div>
+                    <span class="small text-white-50 mt-1" style="font-size: 0.7rem;">${dayLabels[d.getDay()]}</span>
+                </div>
+            `;
+        }
+
+        if (countedDays > 0) {
+            const avg = Math.round(totalScore / countedDays);
+            document.getElementById('positivityBar').style.width = `${avg}%`;
+
+            if (stressOrSadCount >= 3) {
+                document.getElementById('summaryEmoji').textContent = '🫂';
+                document.getElementById('summaryHeadline').textContent = 'Minggu ini terasa cukup berat bagimu.';
+                document.getElementById('summaryAdvice').textContent = 'Kamu sering mencatat rasa lelah, sedih, atau stres akhir-akhir ini. Coba luangkan 3 menit untuk latihan pernapasan 4-7-8 malam ini.';
+            } else if (avg >= 70) {
+                document.getElementById('summaryEmoji').textContent = '✨';
+                document.getElementById('summaryHeadline').textContent = 'Keseimbangan emosimu terjaga baik!';
+                document.getElementById('summaryAdvice').textContent = 'Pertahankan ritme istirahatmu. Kalau ada waktu senggang, bagikan kata penyemangat di Hope Wall.';
+            } else {
+                document.getElementById('summaryEmoji').textContent = '🌱';
+                document.getElementById('summaryHeadline').textContent = 'Hari-harimu berjalan cukup stabil.';
+                document.getElementById('summaryAdvice').textContent = 'Tetap dengarkan sinyal tubuhmu dan jangan ragu beristirahat saat pikiran mulai penuh.';
+            }
+        }
+    }
+
+    const reflectionQuotes = [
+        {
+            quote: "Bersikaplah lembut pada pikiranmu sendiri. Pemulihan bukan garis lurus—fokuslah menghargai perasaanmu hari ini, bukan memaksanya.",
+            author: "Catatan Zencare"
+        },
+        {
+            quote: "Kamu tidak harus menyelesaikan seluruh masalah hidupmu malam ini. Cukup bernapas, beristirahat, dan hadapi esok satu langkah demi satu langkah.",
+            author: "Ruang Tenang"
+        },
+        {
+            quote: "Perasaan berat yang datang hari ini bukanlah tanda kelemahan, melainkan sinyal bahwa dirimu butuh jeda dan perhatian.",
+            author: "Refleksi Harian"
+        },
+        {
+            quote: "Hal-hal kecil yang kamu lakukan untuk menjaga kewarasanmu hari ini—minum air putih, tidur lebih awal, atau menarik napas dalam—sangatlah berarti.",
+            author: "Catatan Zencare"
+        },
+        {
+            quote: "Jangan membandingkan proses pemulihanmu dengan orang lain. Setiap bunga mekar di musimnya masing-masing.",
+            author: "Pengingat Hangat"
+        },
+        {
+            quote: "Melepaskan hal-hal yang berada di luar kendalimu adalah bentuk tertinggi dari menyayangi diri sendiri.",
+            author: "Refleksi Harian"
+        },
+        {
+            quote: "Hari yang mendung tidak menghapus keberadaan matahari di balik awan. Beri dirimu waktu sampai langitmu kembali cerah.",
+            author: "Catatan Zencare"
+        }
+    ];
+
+    let currentReflectionIndex = todayDate % reflectionQuotes.length;
+
+    function renderReflection() {
+        const item = reflectionQuotes[currentReflectionIndex];
+        const quoteEl = document.getElementById('dailyReflectionQuote');
+        const authorEl = document.getElementById('dailyReflectionAuthor');
+        if (!quoteEl || !authorEl) return;
+
+        quoteEl.style.opacity = 0;
+        setTimeout(() => {
+            quoteEl.textContent = `"${item.quote}"`;
+            authorEl.textContent = `— ${item.author}`;
+            quoteEl.style.opacity = 1;
+        }, 180);
+    }
+
+    function cycleReflection() {
+        currentReflectionIndex = (currentReflectionIndex + 1) % reflectionQuotes.length;
+        renderReflection();
+    }
+
+    function renderAll() {
+        renderCalendar();
+        renderInsights();
+        renderReflection();
+    }
+
+    document.addEventListener('DOMContentLoaded', renderAll);
+</script>
+{% endblock %}
