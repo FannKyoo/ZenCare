@@ -79,6 +79,45 @@
                 background: #1a1a1a;
                 color: #fff;
             }
+            /* Floating Disclaimer Button di Pojok Kiri Bawah */
+            .floating-disclaimer-btn {
+                position: fixed;
+                bottom: 20px;
+                left: 20px;
+                z-index: 1040;
+                background: rgba(20, 20, 20, 0.85);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.15);
+                color: rgba(255, 255, 255, 0.75);
+                border-radius: 50px;
+                padding: 8px 14px;
+                font-size: 0.78rem;
+                font-weight: 600;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+                transition: all 0.25s ease;
+                cursor: pointer;
+            }
+            .floating-disclaimer-btn:hover {
+                background: rgba(35, 35, 35, 0.95);
+                border-color: #64a19d;
+                color: #fff;
+                transform: translateY(-2px);
+            }
+            /* Di layar HP kecil, buat lebih ringkas agar tidak bertabrakan dengan audio player */
+            @media (max-width: 576px) {
+                .floating-disclaimer-btn {
+                    bottom: 16px;
+                    left: 14px;
+                    padding: 8px 11px;
+                }
+                .floating-disclaimer-btn .disclaimer-text {
+                    display: none;
+                }
+            }
         </style>
         {% block extra_css %}{% endblock %}
     </head>
@@ -213,5 +252,57 @@
             }
         </script>
         {% block extra_js %}{% endblock %}
+        <!-- Floating Disclaimer Trigger Button -->
+        <button type="button" class="floating-disclaimer-btn" onclick="openDisclaimerManually()" title="Informasi & Disclaimer Zencare">
+            <i class="fas fa-info-circle text-primary"></i>
+            <span class="disclaimer-text">Disclaimer</span>
+        </button>
+
+        <!-- Global Disclaimer Modal -->
+        <div class="modal fade" id="disclaimerModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content p-3 p-sm-4 text-white" style="background: rgba(22, 22, 22, 0.96); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 20px;">
+                    <div class="modal-body text-center py-3">
+                        <div class="mb-3" style="font-size: 2.5rem;">⚠️</div>
+                        <h5 class="fw-bold mb-3">Catatan Penting & Disclaimer</h5>
+                        <p class="small text-white-75 mb-3" style="line-height: 1.65;">
+                            <strong>Zencare</strong> dirancang sebagai ruang aman untuk refleksi diri, pencatatan emosi, dan relaksasi ringan—<strong>bukan pengganti diagnosis maupun penanganan medis/psikologis profesional</strong>.
+                        </p>
+                        <p class="small text-white-50 mb-4" style="line-height: 1.6;">
+                            Jika kamu atau orang terdekat sedang mengalami krisis kesehatan mental, segera hubungi layanan darurat nasional <strong class="text-primary">119 ext. 8</strong>, <strong class="text-primary">112</strong>, atau tenaga profesional terdekat.
+                        </p>
+                        <button type="button" class="btn btn-primary px-4 py-2 rounded-pill fw-bold" onclick="acceptDisclaimer()">
+                            Saya Mengerti & Lanjutkan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function openDisclaimerManually() {
+                const modalEl = document.getElementById('disclaimerModal');
+                if (modalEl) {
+                    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                    modal.show();
+                }
+            }
+
+            function acceptDisclaimer() {
+                sessionStorage.setItem('zencare_disclaimer_accepted', 'true');
+                const modalEl = document.getElementById('disclaimerModal');
+                const instance = bootstrap.Modal.getInstance(modalEl);
+                if (instance) {
+                    instance.hide();
+                }
+                // Munculkan Mood Check-in 0.5 detik setelah Disclaimer ditutup (hanya jika elemen modalnya ada di halaman ini)
+                const moodModalEl = document.getElementById('moodCheckModal');
+                if (moodModalEl && !sessionStorage.getItem('zencare_mood_checked')) {
+                    setTimeout(() => {
+                        showMoodCheckModal();
+                    }, 500);
+                }
+            }
+        </script>
     </body>
 </html>
