@@ -80,7 +80,7 @@
 </section>
 
 <!-- Features-->
-<section class="projects-section bg-dark text-white" id="features">
+<section class="projects-section bg-black text-white pb-4" id="features">
     <div class="container px-4 px-lg-5">
         <!-- Featured Project Row-->
         <div class="row gx-0 mb-4 mb-lg-5 align-items-center">
@@ -119,13 +119,13 @@
             <div class="col-lg-6">
                 <img class="img-fluid" src="{% static 'assets/img/worry.jpeg' %}" alt="Worry Shredder" />
             </div>
-            <div class="col-lg-6">
+            <div class="col-lg-6 order-lg-first">
                 <div class="bg-black text-center h-100 project">
                     <div class="d-flex h-100">
                         <div class="project-text w-100 my-auto text-center text-lg-right">
                             <h4 class="text-white">Worry Shredder</h4>
                             <p class="mb-0 text-white-50">Tuliskan semua keluh kesah dan hal yang membebani pikiranmu, lalu hancurkan secara permanen tanpa tersimpan di mana pun.</p>
-                            <a class="btn btn-primary mt-3" href="{% url 'relax' %}#worryInput">Coba Worry Shredder</a>
+                            <a class="btn btn-primary mt-3" href="{% url 'worry_shredder' %}">Buka Worry Shredder</a>
                         </div>
                     </div>
                 </div>
@@ -158,7 +158,7 @@
             <div class="col-lg-6 order-lg-first">
                 <div class="bg-black text-center h-100 project">
                     <div class="d-flex h-100">
-                        <div class="project-text w-100 my-auto text-center text-lg-right">
+                        <div class="project-text w-100 my-auto text-center text-lg-left">
                             <h4 class="text-white">Knowledge Center & Panduan</h4>
                             <p class="mb-0 text-white-50">Pelajari teknik menghadapi stres, cara mengakses konseling terjangkau dengan BPJS, hingga panduan mendampingi orang terdekat.</p>
                             <a class="btn btn-primary mt-3" href="{% url 'knowledge_center' %}">Baca Panduan</a>
@@ -169,16 +169,11 @@
         </div>
     </div>
     <!-- Feature Five Row: Digital Diary -->
-        <div class="row gx-0 mt-5 mt-lg-0 justify-content-center">
+        <div class="row gx-0 justify-content-center">
             <div class="col-lg-6">
-                <div class="h-100 w-100 d-flex flex-column align-items-center justify-content-center p-5" style="background: radial-gradient(circle at center, rgba(129, 199, 132, 0.18) 0%, #121212 80%); min-height: 320px;">
-                    <i class="fas fa-book-reader text-primary mb-3" style="font-size: 3.5rem;"></i>
-                    <div class="px-3 py-1 rounded-pill small text-white-75 border border-secondary" style="background: rgba(255, 255, 255, 0.05);">
-                        <i class="fas fa-user-secret text-primary me-2"></i>100% Privat di Perangkatmu
-                    </div>
-                </div>
+                <img class="img-fluid" src="{% static 'assets/img/diary.jpeg' %}" alt="Digital Diary" />
             </div>
-            <div class="col-lg-6">
+            <div class="col-lg-6 ">
                 <div class="bg-black text-center h-100 project">
                     <div class="d-flex h-100">
                         <div class="project-text w-100 my-auto text-center text-lg-left">
@@ -205,7 +200,7 @@
                         <hr class="my-4 mx-auto" />
                         <div class="small text-white-50">
                             Butuh bicara dengan psikolog? Akses layanan konseling resmi via 
-                            <a href="https://sejiwa.kemkes.go.id/" target="_blank" rel="noopener noreferrer" class="text-primary">SEJIWA Kemenkes</a> 
+                            <a href="https://sejiwa.web.id/" target="_blank" rel="noopener noreferrer" class="text-primary">SEJIWA Kemenkes</a> 
                             atau direktori <a href="https://himpsi.or.id/" target="_blank" rel="noopener noreferrer" class="text-primary">HIMPSI</a>.
                         </div>
                     </div>
@@ -221,7 +216,7 @@
                         <hr class="my-4 mx-auto" />
                         <div class="small text-white-50">
                             Terhubung dengan komunitas peduli kesehatan mental di Indonesia melalui 
-                            <a href="https://intothelightid.org/" target="_blank" rel="noopener noreferrer" class="text-primary">Into The Light ID</a>.
+                            <a href="https://pijarpsikologi.org/" target="_blank" rel="noopener noreferrer" class="text-primary">Pijar Psikologi</a>.
                         </div>
                     </div>
                 </div>
@@ -245,6 +240,27 @@
         </div>
     </div>
 </section>
+
+<!-- Disclaimer Modal -->
+<div class="modal fade" id="disclaimerModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content mood-modal-content p-3 p-sm-4">
+            <div class="modal-body text-center py-3">
+                <div class="mb-3" style="font-size: 2.5rem;">⚠️</div>
+                <h5 class="fw-bold mb-3">Catatan Penting & Disclaimer</h5>
+                <p class="small text-white-75 mb-3" style="line-height: 1.65;">
+                    <strong>Zencare</strong> dirancang sebagai ruang aman untuk refleksi diri, pencatatan emosi, dan relaksasi ringan—<strong>bukan pengganti diagnosis maupun penanganan medis/psikologis profesional</strong>.
+                </p>
+                <p class="small text-white-50 mb-4" style="line-height: 1.6;">
+                    Jika kamu atau orang terdekat sedang mengalami krisis kesehatan mental, segera hubungi layanan darurat nasional <strong class="text-primary">119 ext. 8</strong>, <strong class="text-primary">112</strong>, atau tenaga profesional terdekat.
+                </p>
+                <button type="button" class="btn btn-primary px-4 py-2 rounded-pill fw-bold" onclick="acceptDisclaimer()">
+                    Saya Mengerti & Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Mood Check-in Modal ("How are you feeling today?") -->
 <div class="modal fade" id="moodCheckModal" tabindex="-1" aria-hidden="true">
@@ -306,16 +322,39 @@
 
 {% block extra_js %}
 <script>
+    let disclaimerModalInstance = null;
+
     document.addEventListener('DOMContentLoaded', () => {
-        // Munculkan modal sambutan otomatis sekali setiap sesi kunjungan baru
-        if (!sessionStorage.getItem('zencare_mood_checked')) {
+        // Langkah 1: Cek apakah user sudah menyetujui Disclaimer di sesi ini
+        if (!sessionStorage.getItem('zencare_disclaimer_accepted')) {
             setTimeout(() => {
-                const moodModal = new bootstrap.Modal(document.getElementById('moodCheckModal'));
-                moodModal.show();
-                sessionStorage.setItem('zencare_mood_checked', 'true');
-            }, 800);
+                disclaimerModalInstance = new bootstrap.Modal(document.getElementById('disclaimerModal'));
+                disclaimerModalInstance.show();
+            }, 600);
+        } else if (!sessionStorage.getItem('zencare_mood_checked')) {
+            // Jika sudah setuju disclaimer sebelumnya, langsung tampilkan Mood Check-in
+            showMoodCheckModal();
         }
     });
+
+    function acceptDisclaimer() {
+        sessionStorage.setItem('zencare_disclaimer_accepted', 'true');
+        if (disclaimerModalInstance) {
+            disclaimerModalInstance.hide();
+        }
+        // Langkah 2: Munculkan Mood Check-in 0.5 detik setelah Disclaimer ditutup
+        if (!sessionStorage.getItem('zencare_mood_checked')) {
+            setTimeout(() => {
+                showMoodCheckModal();
+            }, 500);
+        }
+    }
+
+    function showMoodCheckModal() {
+        const moodModal = new bootstrap.Modal(document.getElementById('moodCheckModal'));
+        moodModal.show();
+        sessionStorage.setItem('zencare_mood_checked', 'true');
+    }
 
     const moodResponses = {
         happy: {

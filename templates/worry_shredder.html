@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Worry Shredder - Lepaskan Beban Pikiran | Zencare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .shredder-wrapper {
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(12, 12, 12, 0.98) 100%), url("{% static 'assets/img/bg-masthead.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        min-height: 100vh;
+        padding-top: 120px;
+        padding-bottom: 80px;
+    }
+    .shredder-card {
+        background: rgba(22, 22, 22, 0.94);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 2.5rem 2rem;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65);
+    }
+    .paper-box {
+        position: relative;
+        transition: transform 0.9s cubic-bezier(0.55, 0.055, 0.675, 0.19), opacity 0.9s ease, filter 0.9s ease;
+    }
+    .paper-box.shredding {
+        transform: translateY(70px) scaleY(0.15);
+        opacity: 0;
+        filter: blur(6px);
+    }
+    .shredder-textarea {
+        background-color: rgba(12, 12, 12, 0.95) !important;
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        color: #fff !important;
+        border-radius: 14px !important;
+        padding: 1.25rem;
+        font-size: 1rem;
+        line-height: 1.65;
+        resize: none;
+    }
+    .shredder-textarea:focus {
+        border-color: #c96b6b !important;
+        box-shadow: 0 0 0 0.2rem rgba(201, 107, 107, 0.15) !important;
+    }
+    .shredder-slot {
+        height: 8px;
+        background: linear-gradient(90deg, transparent, rgba(201, 107, 107, 0.6), transparent);
+        border-radius: 99px;
+        margin-top: 1.25rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="shredder-wrapper text-white">
+    <div class="container px-4 px-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="shredder-card text-center">
+                    <div class="mb-2 text-danger" style="font-size: 2.2rem;">
+                        <i class="fas fa-cut"></i>
+                    </div>
+                    <h2 class="fw-bold mb-2">Worry Shredder</h2>
+                    <p class="small text-white-50 mb-4">
+                        Tumpahkan semua keluh kesah, amarah, atau ketakutan yang membebani kepalamu. Teks ini <strong>tidak pernah disimpan di server maupun browser</strong> dan akan musnah selamanya.
+                    </p>
+
+                    <div class="paper-box" id="paperBox">
+                        <textarea id="worryInput" rows="7" class="form-control shredder-textarea" placeholder="Tulis apa pun yang membuat dadamu sesak hari ini..."></textarea>
+                    </div>
+
+                    <div class="shredder-slot"></div>
+
+                    <div id="shredFeedback" class="small text-primary mt-3" style="min-height: 22px;"></div>
+
+                    <div class="d-flex justify-content-center gap-3 mt-3 flex-wrap">
+                        <button type="button" class="btn px-4 py-2 rounded-pill fw-bold text-white" style="background-color: #9e4747;" onclick="shredWorry()">
+                            <i class="fas fa-fire-alt me-2"></i>Hancurkan Pikiran Ini
+                        </button>
+                        <a href="{% url 'relax' %}" class="btn btn-outline-light px-4 py-2 rounded-pill">
+                            Ke Ruang Relaksasi
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function shredWorry() {
+        const input = document.getElementById('worryInput');
+        const paper = document.getElementById('paperBox');
+        const feedback = document.getElementById('shredFeedback');
+
+        if (!input.value.trim()) {
+            feedback.innerHTML = '<span class="text-white-50">Tuliskan beban pikiranmu terlebih dahulu sebelum menghancurkannya.</span>';
+            return;
+        }
+
+        feedback.innerHTML = '<span class="text-danger">Menghancurkan beban pikiran menjadi debu...</span>';
+        paper.classList.add('shredding');
+
+        setTimeout(() => {
+            input.value = '';
+            paper.classList.remove('shredding');
+            feedback.innerHTML = '<span class="text-primary"><i class="fas fa-check-circle me-1"></i>Beban pikiran telah musnah. Tarik napas dalam, kamu aman sekarang.</span>';
+        }, 950);
+    }
+</script>
+{% endblock %}

@@ -231,9 +231,15 @@
 
                     <!-- ==================== TAB 2: BROWSE ARCHIVE ==================== -->
                     <div id="tabContentBrowse" class="d-none">
-                        <div class="d-flex justify-content-between align-items-center mb-4">
-                            <h4 class="fw-bold mb-0">Riwayat Jurnal</h4>
-                            <span class="small text-white-50" id="totalEntriesBadge">0 catatan</span>
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                            <div>
+                                <h4 class="fw-bold mb-0">Riwayat Jurnal</h4>
+                                <span class="small text-white-50" id="totalEntriesBadge">0 catatan</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="date" id="filterBrowseDate" class="form-control form-control-sm diary-input" onchange="renderBrowseAndInsights()" title="Filter berdasarkan tanggal">
+                                <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap" onclick="resetBrowseFilter()">Semua</button>
+                            </div>
                         </div>
                         <div id="entriesArchiveList" class="d-flex flex-column gap-3"></div>
                     </div>
@@ -302,9 +308,20 @@
     let selectedEnergy = 5;
     let selectedStress = 5;
     let currentPromptIdx = 0;
+    let editingEntryId = null; // Melacak apakah sedang mengedit catatan lama atau bikin baru
 
     function getDiaryStore() {
-        return JSON.parse(localStorage.getItem('zencare_digital_diary') || '{}');
+        const raw = JSON.parse(localStorage.getItem('zencare_digital_diary') || '{}');
+        // Migrasi otomatis jika ada data format lama
+        let migrated = false;
+        Object.keys(raw).forEach(k => {
+            if (!raw[k].id) {
+                raw[k].id = k;
+                migrated = true;
+            }
+        });
+        if (migrated) localStorage.setItem('zencare_digital_diary', JSON.stringify(raw));
+        return raw;
     }
 
     function getStandingTopics() {
@@ -312,20 +329,17 @@
     }
 
     function initScalesAndMoods() {
-        // Render Mood Chips
         const moodContainer = document.getElementById('moodChipsContainer');
         moodContainer.innerHTML = diaryMoods.map(m => `
             <button type="button" class="mood-chip ${m === selectedMood ? 'selected' : ''}" onclick="setDiaryMood('${m}')">${m}</button>
         `).join('');
 
-        // Render Energy 1-10
         const energyGrid = document.getElementById('energyScaleGrid');
         energyGrid.innerHTML = Array.from({length: 10}, (_, i) => i + 1).map(n => `
             <button type="button" class="scale-btn ${n === selectedEnergy ? 'active-energy' : ''}" onclick="setEnergy(${n})">${n}</button>
         `).join('');
         document.getElementById('energyValueDisplay').textContent = selectedEnergy;
 
-        // Render Stress 1-10
         const stressGrid = document.getElementById('stressScaleGrid');
         stressGrid.innerHTML = Array.from({length: 10}, (_, i) => i + 1).map(n => `
             <button type="button" class="scale-btn ${n === selectedStress ? 'active-stress' : ''}" onclick="setStress(${n})">${n}</button>
@@ -333,20 +347,9 @@
         document.getElementById('stressValueDisplay').textContent = selectedStress;
     }
 
-    function setDiaryMood(m) {
-        selectedMood = m;
-        initScalesAndMoods();
-    }
-
-    function setEnergy(n) {
-        selectedEnergy = n;
-        initScalesAndMoods();
-    }
-
-    function setStress(n) {
-        selectedStress = n;
-        initScalesAndMoods();
-    }
+    function setDiaryMood(m) { selectedMood = m; initScalesAndMoods(); }
+    function setEnergy(n) { selectedEnergy = n; initScalesAndMoods(); }
+    function setStress(n) { selectedStress = n; initScalesAndMoods(); }
 
     function rotateReflectionPrompt() {
         currentPromptIdx = (currentPromptIdx + 1) % reflectionPrompts.length;
@@ -389,30 +392,24 @@
         renderStandingTopics();
     }
 
-    function loadEntryForDate() {
-        const dateVal = document.getElementById('diaryDate').value;
-        const store = getDiaryStore();
-        const entry = store[dateVal];
-
-        if (entry) {
-            selectedMood = entry.mood || 'None';
-            selectedEnergy = entry.energy || 5;
-            selectedStress = entry.stress || 5;
-            document.getElementById('journalText').value = entry.journal || '';
-            document.getElementById('journalTags').value = entry.tags || '';
-            document.getElementById('reflectionPromptLabel').textContent = entry.prompt || reflectionPrompts[0];
-            document.getElementById('reflectionAnswer').value = entry.reflection || '';
-            document.getElementById('entryStatusBadge').innerHTML = `<span class="text-primary"><i class="fas fa-check-circle me-1"></i>Tersimpan</span>`;
-        } else {
-            selectedMood = 'None';
-            selectedEnergy = 5;
-            selectedStress = 5;
-            document.getElementById('journalText').value = '';
-            document.getElementById('journalTags').value = '';
-            document.getElementById('reflectionAnswer').value = '';
-            document.getElementById('entryStatusBadge').textContent = 'Belum tersimpan untuk tanggal ini';
-        }
+    function resetDiaryForm() {
+        editingEntryId = null;
+        selectedMood = 'None';
+        selectedEnergy = 5;
+        selectedStress = 5;
+        document.getElementById('journalText').value = '';
+        document.getElementById('journalTags').value = '';
+        document.getElementById('newTopicInput').value = '';
+        document.getElementById('reflectionAnswer').value = '';
+        localStorage.removeItem('zencare_standing_topics');
+        renderStandingTopics();
         initScalesAndMoods();
+    }
+
+    function loadEntryForDate() {
+        // Saat user mengganti tanggal di input date, siapkan form baru untuk tanggal tersebut
+        resetDiaryForm();
+        document.getElementById('entryStatusBadge').textContent = 'Catatan baru';
     }
 
     function saveDiaryEntry() {
@@ -420,38 +417,63 @@
         if (!dateVal) return;
 
         const store = getDiaryStore();
-        store[dateVal] = {
+        const savedTime = new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'});
+        // Gunakan ID lama jika sedang edit, atau buat ID unik baru agar bisa simpan berkali-kali dalam sehari
+        const entryId = editingEntryId || `${dateVal}_${Date.now()}`;
+
+        store[entryId] = {
+            id: entryId,
             date: dateVal,
             mood: selectedMood,
             energy: selectedEnergy,
             stress: selectedStress,
             journal: document.getElementById('journalText').value.trim(),
             tags: document.getElementById('journalTags').value.trim(),
+            topics: getStandingTopics(),
             prompt: document.getElementById('reflectionPromptLabel').textContent,
             reflection: document.getElementById('reflectionAnswer').value.trim(),
-            updatedAt: new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'})
+            updatedAt: savedTime
         };
 
         localStorage.setItem('zencare_digital_diary', JSON.stringify(store));
-        document.getElementById('entryStatusBadge').innerHTML = `<span class="text-success"><i class="fas fa-check-circle me-1"></i>Tersimpan pukul ${store[dateVal].updatedAt}</span>`;
+        resetDiaryForm();
+
+        document.getElementById('entryStatusBadge').innerHTML = `<span class="text-success"><i class="fas fa-check-circle me-1"></i>Tersimpan ke Browse pukul ${savedTime}</span>`;
+    }
+
+    function resetBrowseFilter() {
+        document.getElementById('filterBrowseDate').value = '';
+        renderBrowseAndInsights();
     }
 
     function renderBrowseAndInsights() {
         const store = getDiaryStore();
-        const entries = Object.values(store).sort((a, b) => b.date.localeCompare(a.date));
+        const allEntries = Object.values(store).sort((a, b) => b.id.localeCompare(a.id));
+        const filterDate = document.getElementById('filterBrowseDate').value;
+
+        // Saring jika filter tanggal diisi
+        const filteredEntries = filterDate
+            ? allEntries.filter(e => e.date === filterDate)
+            : allEntries;
 
         // Tab Browse
-        document.getElementById('totalEntriesBadge').textContent = `${entries.length} catatan`;
+        document.getElementById('totalEntriesBadge').textContent = filterDate
+            ? `Menampilkan ${filteredEntries.length} catatan pada ${filterDate}`
+            : `Total ${allEntries.length} catatan`;
+
         const archiveList = document.getElementById('entriesArchiveList');
 
-        if (entries.length === 0) {
-            archiveList.innerHTML = `<p class="text-center text-white-50 py-4">Belum ada catatan jurnal tersimpan. Yuk mulai tulis di tab Entry!</p>`;
+        if (filteredEntries.length === 0) {
+            archiveList.innerHTML = filterDate
+                ? `<p class="text-center text-white-50 py-4">Tidak ada catatan jurnal pada tanggal <strong>${filterDate}</strong>.</p>`
+                : `<p class="text-center text-white-50 py-4">Belum ada catatan jurnal tersimpan. Yuk mulai tulis di tab Entry!</p>`;
         } else {
-            archiveList.innerHTML = entries.map(e => `
+            archiveList.innerHTML = filteredEntries.map(e => `
                 <div class="entry-archive-card">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                         <div>
                             <strong class="text-white">${e.date}</strong>
+                            <span class="small text-white-50 ms-1">(${e.updatedAt || ''})</span>
                             <span class="badge bg-primary bg-opacity-25 text-primary ms-2">${e.mood}</span>
                         </div>
                         <div class="small text-white-50">
@@ -459,20 +481,21 @@
                         </div>
                     </div>
                     ${e.journal ? `<p class="small text-white-75 mb-2" style="white-space: pre-line;">${e.journal}</p>` : ''}
+                    ${e.topics && e.topics.length ? `<div class="mb-2 d-flex flex-wrap gap-1">${e.topics.map(tp => `<span class="badge bg-secondary bg-opacity-25 text-white-75">${tp}</span>`).join('')}</div>` : ''}
                     ${e.reflection ? `<div class="small fst-italic text-white-50 border-start border-primary ps-2 mb-2">"${e.reflection}"</div>` : ''}
                     <div class="d-flex justify-content-between align-items-center mt-2">
                         <span class="small text-primary">${e.tags ? '#' + e.tags.split(',').map(t => t.trim()).join(' #') : ''}</span>
-                        <button class="btn btn-sm btn-outline-light py-0 px-2" style="font-size:0.75rem;" onclick="editArchivedDate('${e.date}')">Buka / Edit</button>
+                        <button class="btn btn-sm btn-outline-light py-0 px-2" style="font-size:0.75rem;" onclick="editArchivedEntry('${e.id}')">Buka / Edit</button>
                     </div>
                 </div>
             `).join('');
         }
 
-        // Tab Insights
-        document.getElementById('statTotalEntries').textContent = entries.length;
-        if (entries.length > 0) {
-            const avgE = (entries.reduce((acc, cur) => acc + cur.energy, 0) / entries.length).toFixed(1);
-            const avgS = (entries.reduce((acc, cur) => acc + cur.stress, 0) / entries.length).toFixed(1);
+        // Tab Insights (tetap menghitung keseluruhan data agar akurat)
+        document.getElementById('statTotalEntries').textContent = allEntries.length;
+        if (allEntries.length > 0) {
+            const avgE = (allEntries.reduce((acc, cur) => acc + cur.energy, 0) / allEntries.length).toFixed(1);
+            const avgS = (allEntries.reduce((acc, cur) => acc + cur.stress, 0) / allEntries.length).toFixed(1);
             document.getElementById('statAvgEnergy').textContent = `${avgE}/10`;
             document.getElementById('statAvgStress').textContent = `${avgS}/10`;
 
@@ -483,9 +506,26 @@
         }
     }
 
-    function editArchivedDate(dateStr) {
-        document.getElementById('diaryDate').value = dateStr;
-        loadEntryForDate();
+    function editArchivedEntry(entryId) {
+        const store = getDiaryStore();
+        const entry = store[entryId];
+        if (!entry) return;
+
+        editingEntryId = entry.id;
+        document.getElementById('diaryDate').value = entry.date;
+        selectedMood = entry.mood || 'None';
+        selectedEnergy = entry.energy || 5;
+        selectedStress = entry.stress || 5;
+        document.getElementById('journalText').value = entry.journal || '';
+        document.getElementById('journalTags').value = entry.tags || '';
+        document.getElementById('reflectionPromptLabel').textContent = entry.prompt || reflectionPrompts[0];
+        document.getElementById('reflectionAnswer').value = entry.reflection || '';
+        
+        localStorage.setItem('zencare_standing_topics', JSON.stringify(entry.topics || []));
+        renderStandingTopics();
+        initScalesAndMoods();
+
+        document.getElementById('entryStatusBadge').innerHTML = `<span class="text-warning"><i class="fas fa-edit me-1"></i>Mengedit catatan (${entry.updatedAt || entry.date})</span>`;
         switchTab('entry');
     }
 
@@ -502,14 +542,6 @@
         }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        const now = new Date();
-        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-        document.getElementById('diaryDate').value = todayStr;
-        renderStandingTopics();
-        loadEntryForDate();
-    });
-    
     function exportDiaryBackup() {
         const store = getDiaryStore();
         if (Object.keys(store).length === 0) {
@@ -529,11 +561,17 @@
         if (confirm('Yakin ingin menghapus seluruh catatan jurnal dan topik pantauan dari browser ini? Tindakan ini tidak bisa dibatalkan.')) {
             localStorage.removeItem('zencare_digital_diary');
             localStorage.removeItem('zencare_standing_topics');
-            renderStandingTopics();
-            loadEntryForDate();
+            resetDiaryForm();
             renderBrowseAndInsights();
             alert('Seluruh catatan jurnal telah dihapus secara permanen.');
         }
     }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        document.getElementById('diaryDate').value = todayStr;
+        resetDiaryForm();
+    });
 </script>
 {% endblock %}

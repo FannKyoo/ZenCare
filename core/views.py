@@ -102,3 +102,6 @@ def knowledge_center(request):
 
 def digital_diary(request):
     return render(request, 'digital_diary.html')
+
+def worry_shredder(request):
+    return render(request, 'worry_shredder.html')
