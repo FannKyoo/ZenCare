@@ -74,4 +74,4 @@ ZenCare/
 ⚠️ Disclaimer
 Zencare dirancang sebagai alat bantu refleksi diri dan relaksasi ringan, bukan pengganti diagnosis maupun penanganan medis/psikologis profesional. Jika kamu atau orang terdekat sedang mengalami krisis kesehatan mental, segera hubungi layanan darurat 119 ext. 8 atau tenaga profesional terdekat.
 
-Dibuat dengan sepenuh hati oleh Fann (sesorang yang pernah mengalami kesedihan yang mendalam di hidupnya) — 2026.
+Dibuat dengan sepenuh hati oleh Fann, untuk siapa pun yang sedang berjuang menemukan kembali ketenangan dalam dirinya — 2026.
